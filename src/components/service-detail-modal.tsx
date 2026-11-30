@@ -19,13 +19,6 @@ export type ServiceModalProps = {
   syncUrl?: boolean;
 };
 
-function formatReviewDate(dateStr?: string) {
-  if (!dateStr) return "";
-  const dt = new Date(dateStr);
-  if (Number.isNaN(dt.getTime())) return "";
-  return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
 export function ServiceDetailModal({ service: baseService, onClose, syncUrl = true }: ServiceModalProps) {
   useEffect(() => {
     trackMetaEvent("ViewContent", {
@@ -519,25 +512,27 @@ export function ServiceDetailModal({ service: baseService, onClose, syncUrl = tr
                 </div>
               ) : latestReviews.length > 0 ? (
                 <div className="divide-y divide-[#F4EFE9]">
-                  {latestReviews.map((rev) => (
-                    <article key={rev.id} className="py-2.5 first:pt-0 last:pb-0">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2">
-                          <strong className="text-[#1C1917]">{rev.customer_name}</strong>
-                          {rev.source === "MANUAL" && <span className="text-[10px] text-[#78716C]">Added by NammaPros</span>}
-                          <span className="inline-flex items-center gap-0.5 text-[#C8A35B]" aria-label={`${rev.rating} stars`}>
-                            {Array.from({ length: rev.rating }).map((_, idx) => (
-                              <Star key={idx} size={11} className="fill-[#C8A35B] text-[#C8A35B]" />
-                            ))}
-                          </span>
+                  {latestReviews.map((rev) => {
+                    const customerName =
+                      !rev.customer_name || /admin/i.test(rev.customer_name)
+                        ? "Verified Customer"
+                        : rev.customer_name;
+                    return (
+                      <article key={rev.id} className="py-2.5 first:pt-0 last:pb-0">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-2">
+                            <strong className="text-[#1C1917]">{customerName}</strong>
+                            <span className="inline-flex items-center gap-0.5 text-[#C8A35B]" aria-label={`${rev.rating} stars`}>
+                              {Array.from({ length: rev.rating }).map((_, idx) => (
+                                <Star key={idx} size={11} className="fill-[#C8A35B] text-[#C8A35B]" />
+                              ))}
+                            </span>
+                          </div>
                         </div>
-                        {rev.created_at && (
-                          <span className="text-[11px] text-[#78716C]">{formatReviewDate(rev.created_at)}</span>
-                        )}
-                      </div>
-                      {rev.comment && <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{rev.comment}</p>}
-                    </article>
-                  ))}
+                        {rev.comment && <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{rev.comment}</p>}
+                      </article>
+                    );
+                  })}
                   {allReviews?.error && <p role="alert" className="pt-2 text-xs font-semibold text-red-700">{allReviews.error}</p>}
                   {allReviews?.nextPage && (
                     <button type="button" disabled={allReviews.loading} onClick={() => void loadReviews(allReviews.nextPage!)}

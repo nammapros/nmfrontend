@@ -10,7 +10,11 @@ const GAP_PX = 16;
 const SPEED_PX_PER_MS = 0.05;
 
 function ReviewCard({ review }: { review: PublicReview }) {
-  const initial = (review.customer_name?.trim()[0] || "N").toUpperCase();
+  const customerName =
+    !review.customer_name || /admin/i.test(review.customer_name)
+      ? "Verified Customer"
+      : review.customer_name;
+  const initial = (customerName.trim()[0] || "V").toUpperCase();
   return (
     <li className="w-[280px] shrink-0 sm:w-[320px]">
       <article className="flex h-full flex-col justify-between rounded-lg border border-[#EAE3DC] bg-white p-5 shadow-[0_4px_16px_rgba(28,25,23,0.03)]">
@@ -25,7 +29,7 @@ function ReviewCard({ review }: { review: PublicReview }) {
           </p>
           {review.photo_url && resolveUploadedMediaUrl(review.photo_url) && (
             <div className="relative mt-3 aspect-[16/7] w-full overflow-hidden rounded-md bg-slate-50">
-              <ServiceImage src={review.photo_url} alt={`Work done for ${review.customer_name}`} fit="contain" />
+              <ServiceImage src={review.photo_url} alt={`Work done for ${customerName}`} fit="contain" />
             </div>
           )}
         </div>
@@ -34,7 +38,7 @@ function ReviewCard({ review }: { review: PublicReview }) {
             {initial}
           </span>
           <div className="min-w-0 text-[11px]">
-            <strong className="block truncate text-[#1C1917]">{review.customer_name}</strong>
+            <strong className="block truncate text-[#1C1917]">{customerName}</strong>
             <span className="block truncate text-[#57534E]">
               {[review.service_name, review.area].filter(Boolean).join(" · ")}
             </span>
