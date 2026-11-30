@@ -5,6 +5,7 @@ import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const COMMON_PROBLEM_CHIPS = problemSuggestions.slice(0, 6);
 
@@ -28,6 +29,7 @@ export function ProblemSearch({
 
   function handleFindPro(e: React.FormEvent) {
     e.preventDefault();
+    if (query.trim()) trackMetaEvent("Search", { search_string: query.trim() });
     const topMatch = suggestions[0];
     if (topMatch) {
       router.push(`/book?service=${encodeURIComponent(topMatch.serviceSlug)}&problem=${encodeURIComponent(query.trim() || topMatch.label)}`);

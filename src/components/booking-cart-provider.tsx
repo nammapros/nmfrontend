@@ -4,6 +4,7 @@ import type { Service, ServicePackage } from "@nammapros/types";
 import { CheckCircle2 } from "lucide-react";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { bookingApi } from "@/lib/booking-api";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 export type CartSelection = {
   service: Service;
@@ -176,10 +177,17 @@ export function BookingCartProvider({ children }: { children: React.ReactNode })
     ) => {
       const chosen = pkg ?? pickDefaultPackage(service);
       if (!chosen) return;
+      const unitPaise = getPackageUnitPaise(service, chosen);
       const nextList = upsertCartItem(itemsRef.current, service, chosen, quantity, problemDescription);
       itemsRef.current = nextList;
       setItems(nextList);
       showToast("Added to cart");
+      trackMetaEvent("AddToCart", {
+        content_ids: [chosen.id],
+        content_name: service.name,
+        content_type: "product",
+        ...(unitPaise != null ? { value: (unitPaise * Math.max(1, quantity)) / 100, currency: "INR" } : {}),
+      });
       const updated = nextList.find((e) => e.pkg.id === chosen.id);
       if (updated) {
         void Promise.resolve(bookingApi.putCartItem?.(service.id, chosen.id, updated.quantity)).catch(() => undefined);

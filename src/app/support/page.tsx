@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, Mail, MessageCircle, Phone, ReceiptText, ShieldCheck } from "lucide-react";
 import { ContentPage, Section } from "@/components/content-page";
+import { MetaContactLink } from "@/components/meta-contact-link";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -38,21 +39,21 @@ export default function SupportPage() {
         <ul className="space-y-2">
           {wa && (
             <li>
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#1F7A4D] px-4 text-sm font-bold text-white">
+              <MetaContactLink method="whatsapp" href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#1F7A4D] px-4 text-sm font-bold text-white">
                 <MessageCircle size={16} aria-hidden="true" /> Chat on WhatsApp <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              </MetaContactLink>
             </li>
           )}
           {site.supportPhone && (
             <li className="flex items-center gap-2">
               <Phone size={16} className="text-[#800020]" aria-hidden="true" />
-              <a href={`tel:${site.supportPhone.replace(/\s/g, "")}`} className="font-semibold text-[#800020] underline">{site.supportPhone}</a>
+              <MetaContactLink method="phone" href={`tel:${site.supportPhone.replace(/\s/g, "")}`} className="font-semibold text-[#800020] underline">{site.supportPhone}</MetaContactLink>
             </li>
           )}
           {site.supportEmail && (
             <li className="flex items-center gap-2">
               <Mail size={16} className="text-[#800020]" aria-hidden="true" />
-              <a href={`mailto:${site.supportEmail}`} className="font-semibold text-[#800020] underline">{site.supportEmail}</a>
+              <MetaContactLink method="email" href={`mailto:${site.supportEmail}`} className="font-semibold text-[#800020] underline">{site.supportEmail}</MetaContactLink>
             </li>
           )}
           {!wa && !site.supportPhone && !site.supportEmail && (

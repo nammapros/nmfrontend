@@ -23,6 +23,7 @@ export default function PrivacyPage() {
           <li><strong>Payments:</strong> payment status and references from our payment partner. We do not store card numbers or UPI PINs.</li>
           <li><strong>Visit tracking:</strong> while a professional is on the way, their phone shares its location so you can see the arrival time. Sharing stops when they arrive.</li>
           <li><strong>Device:</strong> basic technical data such as browser type and IP address, used for security.</li>
+          <li><strong>Website analytics:</strong> page visits and actions such as service views, searches, cart additions, checkout starts and completed bookings may be recorded by Meta Pixel.</li>
         </ul>
       </Section>
       <Section title="Why we use it">
@@ -30,12 +31,13 @@ export default function PrivacyPage() {
           <li>To take, schedule and complete your bookings and send updates (SMS, WhatsApp, email or push, as you choose).</li>
           <li>To process payments, refunds and invoices, and meet tax and legal obligations.</li>
           <li>To keep the service safe, prevent fraud and resolve complaints.</li>
+          <li>To measure the performance of our website and advertising campaigns.</li>
         </ul>
       </Section>
       <Section title="Who we share it with">
         <p>
           The professional assigned to your booking sees your name, phone and address for that visit only. We use service providers for payments,
-          messaging, maps and hosting, who process data on our instructions. We do not sell your personal data.
+          messaging, maps and hosting, who process data on our instructions. Meta receives website event data through its Pixel for advertising measurement. We do not sell your personal data.
         </p>
       </Section>
       <Section title="How long we keep it">

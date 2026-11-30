@@ -31,6 +31,7 @@ import { useServiceLocation } from "@/components/location-provider";
 import { QuickOtpSheet } from "@/components/quick-otp-sheet";
 import { ServiceImage } from "@/components/service-image";
 import { bookingApi, BookingApiError, type Address, type Booking, type Hold, type PublicOffer, type Quote, type QuoteItem, type Slot } from "@/lib/booking-api";
+import { trackConfirmedBooking, trackMetaEvent } from "@/lib/meta-pixel";
 import { serviceHeroImage } from "@/lib/service-images";
 
 const STEPS = ["1. Slot", "2. Address", "3. Confirm"] as const;
@@ -539,6 +540,12 @@ export function SlotFirstCheckout({
       setIdempotencyKey(typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `np-${Date.now()}`);
       setMessage("");
       setStep(2);
+      trackMetaEvent("InitiateCheckout", {
+        content_ids: activeCartItems.map((item) => item.pkg.id),
+        num_items: activeCartItems.reduce((sum, item) => sum + item.quantity, 0),
+        value: nextQuote.total_paise / 100,
+        currency: nextQuote.currency || "INR",
+      });
     } catch (err) {
       if (err instanceof BookingApiError && (err.status === 401 || err.status === 403)) {
         setAuthenticated(false);
@@ -582,6 +589,7 @@ export function SlotFirstCheckout({
             setConfirmedBooking(latest);
             setPaymentUncertain(Boolean(latest.payment_attempt_unresolved));
             if (latest.status === "CONFIRMED") {
+              trackConfirmedBooking(latest);
               setPaymentPendingNote("");
               onBookingCompleted?.(latest);
             } else {
@@ -618,6 +626,7 @@ export function SlotFirstCheckout({
       setConfirmedBooking(latest);
       setPaymentUncertain(Boolean(latest.payment_attempt_unresolved));
       if (latest.status === "CONFIRMED") {
+        trackConfirmedBooking(latest);
         setPaymentPendingNote("");
         onBookingCompleted?.(latest);
       }
@@ -678,6 +687,7 @@ export function SlotFirstCheckout({
         await launchRazorpayForBooking(created);
         return;
       }
+      trackConfirmedBooking(created);
       onBookingCompleted?.(created);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Could not confirm booking. Please retry.");

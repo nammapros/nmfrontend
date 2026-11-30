@@ -8,6 +8,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getPackageUnitPaise, useBookingCart } from "@/components/booking-cart-provider";
 import { ServiceImage } from "@/components/service-image";
 import { bookingApi } from "@/lib/booking-api";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { resolveUploadedMediaUrl, servicePopupCoverImage } from "@/lib/service-images";
 import { formatInr } from "@/lib/services";
 import { isUnavailableHere, useZonePincode, useZoneService } from "./zone-pricing-provider";
@@ -26,6 +27,14 @@ function formatReviewDate(dateStr?: string) {
 }
 
 export function ServiceDetailModal({ service: baseService, onClose, syncUrl = true }: ServiceModalProps) {
+  useEffect(() => {
+    trackMetaEvent("ViewContent", {
+      content_ids: [baseService.id],
+      content_name: baseService.name,
+      content_type: "product",
+    });
+  }, [baseService.id, baseService.name]);
+
   const zoneService = useZoneService(baseService);
   const pincode = useZonePincode();
   // One call returns area prices, the latest reviews and the rating breakdown for the popup.

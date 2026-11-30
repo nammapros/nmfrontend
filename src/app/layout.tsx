@@ -9,6 +9,7 @@ import { Header } from "@/components/header";
 import { LocationProvider } from "@/components/location-provider";
 import { ZonePricingProvider } from "@/components/zone-pricing-provider";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { MetaPageView } from "@/components/meta-page-view";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -160,6 +161,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           />
         </noscript>
         {/* End Meta Pixel Code */}
+        <MetaPageView />
         <LocationProvider>
           <ZonePricingProvider>
           <BookingCartProvider>

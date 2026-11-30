@@ -39,6 +39,7 @@ import {
   type RazorpayWindow,
 } from "@/components/slot-first-checkout";
 import { bookingApi, BookingApiError, type Address, type Booking, type Hold, type Quote, type QuoteItem, type Slot } from "@/lib/booking-api";
+import { trackConfirmedBooking, trackMetaEvent } from "@/lib/meta-pixel";
 
 /* ------------------------------------------------------------------------------------------------
  * Checkout page: steps on the left (contact → address → visit time → payment), cart and bill on the
@@ -71,6 +72,17 @@ export function CheckoutView({ services, requestedService }: { services: Service
   const router = useRouter();
   const { location: headerLocation } = useServiceLocation();
   const { items, addToCart, updateItemQuantity, clearCart } = useBookingCart();
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || items.length === 0) return;
+    checkoutTracked.current = true;
+    trackMetaEvent("InitiateCheckout", {
+      content_ids: items.map((item) => item.pkg.id),
+      num_items: items.reduce((sum, item) => sum + item.quantity, 0),
+      value: items.reduce((sum, item) => sum + (getPackageUnitPaise(item.service, item.pkg) ?? 0) * item.quantity, 0) / 100,
+      currency: "INR",
+    });
+  }, [items]);
 
   // Opened from a "Book" link with ?service=…: put that service in the cart once.
   const requestedDone = useRef(false);
@@ -229,6 +241,7 @@ export function CheckoutView({ services, requestedService }: { services: Service
 
   const finish = useCallback(
     (b: Booking) => {
+      trackConfirmedBooking(b);
       clearCart();
       router.push(`/bookings/${b.id}?confirmed=1`);
     },
