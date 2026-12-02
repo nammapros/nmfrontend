@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { api, getCatalog } from "@/lib/catalog";
+import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
 
 export const revalidate = 3600;
 
@@ -36,8 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // 3. City Landing Pages (SEO landing pages)
-  for (const slug of landing.slugs) {
+  // 3. City & Service SEO Landing Pages (Backend + Static Keyword Research Pages)
+  const landingSlugSet = new Set<string>([
+    ...landing.slugs,
+    ...SEO_LANDING_PAGES.map((p) => p.slug),
+  ]);
+  for (const slug of landingSlugSet) {
     entries.push({
       url: `${origin}/${slug}`,
       lastModified: now,

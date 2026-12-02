@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, CalendarClock, IndianRupee, MapPin } from "lucide-react";
 import { ApiError } from "@nammapros/api-client";
 import type { LandingPage } from "@nammapros/types";
 import { ServiceCatalogGrid } from "@/components/service-catalog-grid";
 import { api } from "@/lib/catalog";
+import { getCategoryGeneralFaqs } from "@/lib/category-faqs";
+import { getCategorySeoProfile, getStaticSeoLanding } from "@/lib/seo-keywords";
 import { site, toParagraphs } from "@/lib/site";
 
 export const revalidate = 300;
@@ -14,23 +17,68 @@ async function load(slug: string): Promise<LandingPage> {
   try {
     return await api.landingPage(slug);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
+    if (error instanceof ApiError && error.status === 404) {
+      const staticCfg = getStaticSeoLanding(slug);
+      if (!staticCfg) notFound();
+      try {
+        const detail = await api.categoryDetail(staticCfg.categorySlug);
+        const seoProfile = getCategorySeoProfile(staticCfg.categorySlug);
+        const generalFaqs = getCategoryGeneralFaqs(staticCfg.categorySlug, detail.category.name);
+        return {
+          kind: "generated",
+          slug: staticCfg.slug,
+          title: staticCfg.title,
+          description: staticCfg.description,
+          heading: staticCfg.heading,
+          summary: staticCfg.summary,
+          content: [
+            ...staticCfg.contentParagraphs,
+            seoProfile ? `Brands we service: ${seoProfile.brandsServiced.join(", ")}.` : "",
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
+          category: detail.category,
+          city: staticCfg.cityName ? { slug: staticCfg.cityName.toLowerCase(), name: staticCfg.cityName } : null,
+          services: detail.services.filter((s) => s.is_active !== false),
+          faqs: generalFaqs.map((f, idx) => ({
+            id: `static-faq-${idx}`,
+            question: f.question,
+            answer: f.answer,
+            service_id: null,
+            category_id: detail.category.id,
+          })),
+        };
+      } catch {
+        notFound();
+      }
+    }
     throw error;
   }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ landing: string }> }): Promise<Metadata> {
   const { landing } = await params;
+  const staticCfg = getStaticSeoLanding(landing);
   try {
     const page = await api.landingPage(landing);
     if (page.kind === "redirect") return { alternates: { canonical: `/${page.slug}` } };
     return {
       title: page.title,
       description: page.description,
+      keywords: staticCfg?.keywords,
       alternates: { canonical: `/${page.slug}` },
       openGraph: { title: page.title, description: page.description, url: `/${page.slug}` },
     };
   } catch {
+    if (staticCfg) {
+      return {
+        title: staticCfg.title,
+        description: staticCfg.description,
+        keywords: staticCfg.keywords,
+        alternates: { canonical: `/${staticCfg.slug}` },
+        openGraph: { title: staticCfg.title, description: staticCfg.description, url: `/${staticCfg.slug}` },
+      };
+    }
     return {};
   }
 }
@@ -130,7 +178,7 @@ export default async function CityLandingPage({ params }: { params: Promise<{ la
       )}
 
       {page.areas && page.areas.length > 0 && (
-        <section aria-labelledby="landing-areas" className="container pb-14">
+        <section aria-labelledby="landing-areas" className="container pb-10">
           <h2 id="landing-areas" className="mb-3 flex items-center gap-2 text-xl font-bold text-[#1C1917]">
             <MapPin size={18} className="text-[#800020]" aria-hidden="true" /> Areas we serve{city ? ` in ${city}` : ""}
           </h2>
@@ -143,6 +191,39 @@ export default async function CityLandingPage({ params }: { params: Promise<{ la
           </ul>
         </section>
       )}
+
+      {(() => {
+        const seo = getCategorySeoProfile(page.category?.slug);
+        if (!seo || seo.relatedLinks.length === 0) return null;
+        return (
+          <section aria-labelledby="landing-related" className="container pb-14">
+            <h2 id="landing-related" className="mb-3 text-base font-bold text-[#1C1917]">
+              Related {page.category?.name} services
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {page.category?.slug && (
+                <Link
+                  href={`/services?category=${page.category.slug}`}
+                  className="rounded-full border border-[#800020] bg-[#F6E7EB] px-3.5 py-1.5 text-xs font-semibold text-[#800020] transition hover:bg-[#800020] hover:text-white"
+                >
+                  All {page.category.name} services
+                </Link>
+              )}
+              {seo.relatedLinks
+                .filter((lnk) => lnk.href !== `/${page.slug}`)
+                .map((lnk) => (
+                  <Link
+                    key={lnk.href}
+                    href={lnk.href}
+                    className="rounded-full border border-[#EAE3DC] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#800020] hover:text-[#800020]"
+                  >
+                    {lnk.label}
+                  </Link>
+                ))}
+            </div>
+          </section>
+        );
+      })()}
     </main>
   );
 }

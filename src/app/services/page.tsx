@@ -8,6 +8,7 @@ import { CategoryServiceLayout } from "@/components/category-service-layout";
 import { api } from "@/lib/catalog";
 import { categoryHref, serviceHref } from "@/lib/services";
 import { getCategoryGeneralFaqs } from "@/lib/category-faqs";
+import { getCategorySeoProfile, TAMIL_NADU_CITIES } from "@/lib/seo-keywords";
 
 /**
  * One services page, addressed like /services?city=chennai&category=ac&service=ac-chemical-wash
@@ -46,18 +47,22 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   try {
     const detail = await api.categoryDetail(category);
     const catName = detail.category.name;
+    const seoProfile = getCategorySeoProfile(detail.category.slug);
+    const pageTitle = seoProfile?.title || `${catName} Services & Repair in Chennai & Tamil Nadu`;
     const catDesc =
+      seoProfile?.metaDescription ||
       detail.category.description ||
       `Book verified ${catName} services in Chennai & Tamil Nadu. Transparent upfront pricing, same-day slots, certified technicians, and a 30-day warranty.`;
     const canonicalUrl = categoryHref(detail.category.slug);
     const ogImg = detail.category.image_url || "/images/brand/hero-technicians-pair.webp";
 
     return {
-      title: `${catName} Services & Repair in Chennai`,
+      title: pageTitle,
       description: catDesc,
+      keywords: seoProfile?.keywords,
       alternates: { canonical: canonicalUrl },
       openGraph: {
-        title: `${catName} Services & Repair in Chennai | NammaPros`,
+        title: `${pageTitle} | NammaPros`,
         description: catDesc,
         url: canonicalUrl,
         type: "website",
@@ -65,7 +70,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
       },
       twitter: {
         card: "summary_large_image",
-        title: `${catName} Services & Repair in Chennai | NammaPros`,
+        title: `${pageTitle} | NammaPros`,
         description: catDesc,
         images: [ogImg],
       },
@@ -112,7 +117,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Sea
       telephone: "+919629025814",
     },
     areaServed: [
-      { "@type": "City", name: "Chennai" },
+      ...TAMIL_NADU_CITIES.map((cityName) => ({ "@type": "City", name: cityName })),
       { "@type": "AdministrativeArea", name: "Tamil Nadu" },
     ],
     hasOfferCatalog: {

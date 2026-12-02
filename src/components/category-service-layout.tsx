@@ -15,6 +15,7 @@ import { citySlug, formatInr } from "@/lib/services";
 import { ELECTRICIAN_GROUPS } from "@/lib/electrician-groups";
 import { TRADE_GROUPS } from "@/lib/trade-groups";
 import { getCategoryGeneralFaqs } from "@/lib/category-faqs";
+import { getCategorySeoProfile, TAMIL_NADU_CITIES } from "@/lib/seo-keywords";
 
 /**
  * Category page: left = title, rating, warranty and a menu of service GROUPS
@@ -349,6 +350,95 @@ export function CategoryServiceLayout({ category, services, initialService }: { 
                 </div>
               </section>
             )}
+
+            {/* Category SEO Expertise, Problems Fixed & Tamil Nadu Coverage */}
+            {(() => {
+              const seo = getCategorySeoProfile(category.slug);
+              if (!seo) return null;
+              return (
+                <section className="mt-6 border-t border-[#EAE3DC] pt-8 pb-4 space-y-6" aria-labelledby="category-seo-h">
+                  <div>
+                    <h2 id="category-seo-h" className="text-lg font-bold text-[#1C1917]">
+                      {category.name} expertise &amp; issues we fix
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
+                      {seo.metaDescription}
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border border-[#EAE3DC] bg-[#FBF8F5] p-4">
+                      <h3 className="text-xs font-bold uppercase tracking-wide text-[#800020]">
+                        Common issues we solve
+                      </h3>
+                      <ul className="mt-2.5 space-y-1.5 text-xs text-[#44403C]">
+                        {seo.problemsSolved.map((item) => (
+                          <li key={item} className="flex items-start gap-1.5">
+                            <Check size={13} className="mt-0.5 shrink-0 text-[#800020]" aria-hidden="true" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-[#EAE3DC] bg-[#FBF8F5] p-4 space-y-4">
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-wide text-[#800020]">
+                          Types &amp; equipment covered
+                        </h3>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {seo.typesSupported.map((t) => (
+                            <span key={t} className="rounded-md border border-[#EAE3DC] bg-white px-2 py-1 text-[11px] font-medium text-[#1C1917]">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {seo.brandsServiced.length > 0 && (
+                        <div>
+                          <h3 className="text-xs font-bold uppercase tracking-wide text-[#800020]">
+                            Brands serviced
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">
+                            {seo.brandsServiced.join(" · ")}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {seo.relatedLinks.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-bold uppercase tracking-wide text-[#57534E]">
+                        Popular {category.name} pages
+                      </h3>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {seo.relatedLinks.map((lnk) => (
+                          <Link
+                            key={lnk.href}
+                            href={lnk.href}
+                            className="rounded-full border border-[#EAE3DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#800020] hover:text-[#800020]"
+                          >
+                            {lnk.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="rounded-xl border border-[#EAE3DC] bg-white p-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-[#57534E]">
+                      Serving Tamil Nadu
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">
+                      {category.name} technicians available across{" "}
+                      {TAMIL_NADU_CITIES.join(", ")}.
+                    </p>
+                  </div>
+                </section>
+              );
+            })()}
           </div>
         </div>
 
