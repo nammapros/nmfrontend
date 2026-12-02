@@ -37,7 +37,10 @@ import { serviceHeroImage } from "@/lib/service-images";
 const STEPS = ["1. Slot", "2. Address", "3. Confirm"] as const;
 
 export type CheckoutResult = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
-export type RazorpayWindow = Window & { Razorpay?: new (options: Record<string, unknown>) => { open: () => void } };
+export type RazorpayWindow = Window & { Razorpay?: new (options: Record<string, unknown>) => {
+  open: () => void;
+  on?: (event: "payment.failed", callback: () => void) => void;
+} };
 
 export function loadRazorpayCheckout() {
   return new Promise<void>((resolve, reject) => {
@@ -570,7 +573,7 @@ export function SlotFirstCheckout({
       await loadRazorpayCheckout();
       const Razorpay = (window as RazorpayWindow).Razorpay;
       if (!Razorpay) throw new Error("Payment checkout could not load.");
-      new Razorpay({
+      const checkout = new Razorpay({
         key: order.key_id,
         order_id: order.order_id,
         amount: order.amount_paise,
@@ -607,7 +610,12 @@ export function SlotFirstCheckout({
             setPaymentPendingNote("Checkout closed. Refresh status before trying payment again.");
           },
         },
-      }).open();
+      });
+      checkout.on?.("payment.failed", () => {
+        setBusy(false);
+        setPaymentPendingNote("Payment failed. Check payment status before trying again.");
+      });
+      checkout.open();
     } catch (err) {
       setPaymentUncertain(false);
       setPaymentPendingNote(

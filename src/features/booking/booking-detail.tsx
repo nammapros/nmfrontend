@@ -24,7 +24,10 @@ const money = (paise: number) =>
 const REVIEW_TAGS = ["On time", "Clean work", "Polite", "Clear pricing", "Solved quickly"] as const;
 
 type CheckoutResult = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
-type RazorpayWindow = Window & { Razorpay?: new (options: Record<string, unknown>) => { open: () => void } };
+type RazorpayWindow = Window & { Razorpay?: new (options: Record<string, unknown>) => {
+  open: () => void;
+  on?: (event: "payment.failed", callback: () => void) => void;
+} };
 
 function loadCheckout() {
   return new Promise<void>((resolve, reject) => {
@@ -175,7 +178,7 @@ export function BookingDetail({ id, confirmed }: { id: string; confirmed: boolea
       await loadCheckout();
       const Razorpay = (window as RazorpayWindow).Razorpay;
       if (!Razorpay) throw new Error("Payment checkout could not load.");
-      new Razorpay({
+      const checkout = new Razorpay({
         key: order.key_id,
         order_id: order.order_id,
         amount: order.amount_paise,
@@ -205,7 +208,12 @@ export function BookingDetail({ id, confirmed }: { id: string; confirmed: boolea
             setPaymentMessage("Checkout closed. Check payment status before trying again.");
           },
         },
-      }).open();
+      });
+      checkout.on?.("payment.failed", () => {
+        setBusy(false);
+        setPaymentMessage("Payment failed. Check payment status before trying again.");
+      });
+      checkout.open();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Payment checkout is unavailable.");
       setBusy(false);

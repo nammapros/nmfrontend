@@ -258,7 +258,7 @@ export function CheckoutView({ services, requestedService }: { services: Service
       await loadRazorpayCheckout();
       const Razorpay = (window as RazorpayWindow).Razorpay;
       if (!Razorpay) throw new Error("Payment checkout could not load.");
-      new Razorpay({
+      const checkout = new Razorpay({
         key: order.key_id,
         order_id: order.order_id,
         amount: order.amount_paise,
@@ -285,7 +285,12 @@ export function CheckoutView({ services, requestedService }: { services: Service
             setPayNote("Payment window closed. Check the status before trying again.");
           },
         },
-      }).open();
+      });
+      checkout.on?.("payment.failed", () => {
+        setPaying(false);
+        setPayNote("Payment failed. Check payment status before trying again.");
+      });
+      checkout.open();
     } catch (err) {
       setPayUncertain(false);
       setPayNote(err instanceof Error ? err.message : "Payment could not open right now.");
