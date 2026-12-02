@@ -10,8 +10,8 @@ export function Brand({
 }) {
   const src =
     variant === "dark"
-      ? "/images/brand/nammapros-wordmark-dark-v2.png"
-      : "/images/brand/nammapros-wordmark-v2.png";
+      ? "/images/brand/nammapros-logo-white.svg"
+      : "/images/brand/nammapros-logo.svg";
 
   return (
     <Link
