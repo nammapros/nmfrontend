@@ -10,6 +10,7 @@ import { LocationProvider } from "@/components/location-provider";
 import { ZonePricingProvider } from "@/components/zone-pricing-provider";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { MetaPageView } from "@/components/meta-page-view";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -18,9 +19,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
   display: "swap",
 });
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes("localhost")
-  ? process.env.NEXT_PUBLIC_SITE_URL
-  : "https://nammapros.com";
+const siteUrl = site.url;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

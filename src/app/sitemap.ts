@@ -1,14 +1,12 @@
 import type { MetadataRoute } from "next";
 import { api, getCatalog } from "@/lib/catalog";
 import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
+import { site } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin =
-    process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes("localhost")
-      ? process.env.NEXT_PUBLIC_SITE_URL
-      : "https://nammapros.com";
+  const origin = site.url.replace(/\/+$/, "");
 
   const [{ data }, landing, blog] = await Promise.all([
     getCatalog(),

@@ -9,6 +9,9 @@ runConfig:
 
 # Firebase web configuration is public and must be present during the Next.js build.
 env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://nammapros.com
+    availability: [BUILD, RUNTIME]
   - variable: API_BASE_URL
     value: https://nammapros-api-production-177323361322.asia-southeast1.run.app
     availability: [BUILD, RUNTIME]

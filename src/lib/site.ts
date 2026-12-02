@@ -3,11 +3,19 @@
  * Set these as environment variables before launch; the bracketed defaults make missing
  * details obvious on the page instead of inventing them.
  */
+const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
+const canonicalSiteUrl =
+  rawSiteUrl &&
+  !rawSiteUrl.includes("localhost") &&
+  !rawSiteUrl.includes("hosted.app") &&
+  !rawSiteUrl.includes("web.app") &&
+  !rawSiteUrl.includes("vercel.app")
+    ? rawSiteUrl
+    : "https://nammapros.com";
+
 export const site = {
   name: "NammaPros",
-  url: process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes("localhost")
-    ? process.env.NEXT_PUBLIC_SITE_URL
-    : "https://nammapros.com",
+  url: canonicalSiteUrl,
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
   supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "",
