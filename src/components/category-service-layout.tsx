@@ -77,7 +77,7 @@ function ratingOf(services: Service[]) {
   return count ? { avg: Math.round((total / count) * 100) / 100, count } : null;
 }
 
-export function CategoryServiceLayout({ category, services, initialService }: { category: ServiceCategory; services: Service[]; initialService?: string }) {
+export function CategoryServiceLayout({ category, services, initialService, syncUrl = true }: { category: ServiceCategory; services: Service[]; initialService?: string; syncUrl?: boolean }) {
   const { location } = useServiceLocation();
   const groups = useMemo(() => groupServices(category, services), [category, services]);
   const [active, setActive] = useState<string>(groups[0]?.key ?? "");
@@ -146,6 +146,7 @@ export function CategoryServiceLayout({ category, services, initialService }: { 
 
   // Keep the address in the form /services?city=<city>&category=<category>[&service=<service>].
   useEffect(() => {
+    if (!syncUrl) return;
     const url = new URL(window.location.href);
     const city = citySlug(location?.city);
     let changed = false;
@@ -165,7 +166,7 @@ export function CategoryServiceLayout({ category, services, initialService }: { 
       }
       window.history.replaceState(window.history.state, "", `${url.pathname}?${ordered.toString()}${url.hash}`);
     }
-  }, [location?.city, category.slug]);
+  }, [location?.city, category.slug, syncUrl]);
 
   // ?service=<slug> opens that service's pop-up.
   useEffect(() => {
@@ -449,7 +450,7 @@ export function CategoryServiceLayout({ category, services, initialService }: { 
         </aside>
       </div>
 
-      {detail && <ServiceDetailModal service={detail} onClose={() => setDetail(null)} />}
+      {detail && <ServiceDetailModal service={detail} onClose={() => setDetail(null)} syncUrl={syncUrl} />}
     </main>
   );
 }

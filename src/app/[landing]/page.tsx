@@ -5,6 +5,7 @@ import { BadgeCheck, CalendarClock, IndianRupee, MapPin } from "lucide-react";
 import { ApiError } from "@nammapros/api-client";
 import type { LandingPage } from "@nammapros/types";
 import { ServiceCatalogGrid } from "@/components/service-catalog-grid";
+import { CategoryServiceLayout } from "@/components/category-service-layout";
 import { api } from "@/lib/catalog";
 import { getCategoryGeneralFaqs } from "@/lib/category-faqs";
 import { getCategorySeoProfile, getStaticSeoLanding } from "@/lib/seo-keywords";
@@ -127,6 +128,27 @@ export default async function CityLandingPage({ params }: { params: Promise<{ la
         mainEntity: page.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
       }
     : null;
+
+  if (page.category?.slug) {
+    try {
+      const catDetail = await api.categoryDetail(page.category.slug);
+      const activeServices = catDetail.services.filter(
+        (s) => s.is_active !== false && (!s.category || s.category === catDetail.category.slug)
+      );
+      if (activeServices.length > 0) {
+        return (
+          <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+            {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />}
+            <CategoryServiceLayout category={catDetail.category} services={activeServices} syncUrl={false} />
+          </>
+        );
+      }
+    } catch {
+      // Fallback to standard landing view if category detail is unavailable
+    }
+  }
 
   return (
     <main className="bg-white">
