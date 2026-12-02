@@ -66,6 +66,11 @@ export default async function Home() {
     description:
       "Verified home technicians across Chennai and Tamil Nadu for AC repair, washing machine service, refrigerator repair, TV wall mounting, water tank cleaning, and home appliances.",
     telephone: "+919629025814",
+    sameAs: [
+      "https://www.instagram.com/nammapros",
+      "https://www.facebook.com/profile.php?id=61596482846172",
+      "https://youtube.com/@nammapros?si=v4mCm0_YiIuauxcA",
+    ],
     priceRange: "₹₹",
     currenciesAccepted: "INR",
     paymentAccepted: "Cash, Credit Card, Debit Card, UPI, Net Banking",
