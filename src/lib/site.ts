@@ -24,7 +24,7 @@ export const site = {
   legalAddress: process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "[Registered office address]",
   grievanceOfficer: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "[Grievance officer name]",
   grievanceEmail: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "[grievance email]",
-  policyUpdated: process.env.NEXT_PUBLIC_POLICY_UPDATED ?? "[date]",
+  policyUpdated: process.env.NEXT_PUBLIC_POLICY_UPDATED ?? "3/12/2026",
   reworkDays: Number(process.env.NEXT_PUBLIC_REWORK_DAYS ?? "30"),
 };
 
