@@ -300,6 +300,8 @@ export function ServiceDetailModal({ service: baseService, onClose, syncUrl = tr
                 <h3 id={`${titleId}-options`} className="text-base font-bold text-[#1C1917]">
                   {packages.every((p) => /inch/i.test(p.name))
                     ? "Choose your TV size"
+                    : service.category === "full-house-cleaning"
+                    ? "Choose your home size"
                     : /sump/i.test(service.name)
                     ? "Choose sump size"
                     : /tank/i.test(service.name) || packages.some((p) => /litres?|ltr/i.test(p.name))
