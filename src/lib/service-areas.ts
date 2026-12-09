@@ -1,0 +1,50 @@
+export type ServiceArea = {
+  id: string;
+  name: string;
+  city: string;
+  postal_code: string;
+  locality_aliases: string[];
+};
+
+// PIN codes in the supplied Chennai and nearby-area coverage directory.
+const REFERENCE_PIN_CODES = new Set(`
+600001 600002 600003 600004 600005 600006 600007 600008 600009 600010
+600011 600012 600013 600014 600015 600016 600017 600018 600019 600020
+600021 600022 600023 600024 600025 600026 600028 600030 600031 600032
+600033 600034 600035 600036 600037 600038 600039 600040 600041 600042
+600043 600044 600045 600046 600047 600048 600049 600050 600051 600053
+600057 600058 600059 600060 600061 600063 600064 600066 600068 600070
+600073 600074 600075 600076 600077 600078 600081 600082 600083 600084
+600085 600086 600087 600088 600089 600090 600091 600092 600093 600094
+600095 600096 600097 600099 600100 600101 600102 600103 600104 600106
+600107 600113 600115 600116 600117 600118 600119 600125 600126 600127
+600129 600130 600131 603103 603112 603202 603210
+`.trim().split(/\s+/));
+
+export function isListedServiceArea(area: Pick<ServiceArea, "postal_code">): boolean {
+  return REFERENCE_PIN_CODES.has(area.postal_code);
+}
+
+const apiBase = process.env.API_BASE_URL ?? "http://127.0.0.1:8000";
+
+export async function getServiceAreas(): Promise<ServiceArea[]> {
+  const response = await fetch(`${apiBase.replace(/\/+$/, "")}/api/v1/service-areas/`, {
+    next: { revalidate: 3600 },
+  });
+  if (!response.ok) throw new Error(`Service areas unavailable (${response.status})`);
+  const data = (await response.json()) as { results?: ServiceArea[] };
+  return (data.results ?? []).filter(isListedServiceArea);
+}
+
+function slugify(value: string): string {
+  return value.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function areaPath(area: Pick<ServiceArea, "name" | "city" | "postal_code">): string {
+  const locality = area.name.split(",")[0].trim();
+  return `/areas/${slugify(locality)}-${slugify(area.city)}-${area.postal_code}`;
+}
+
+export function areaLocalities(area: ServiceArea): string[] {
+  return [...new Set([...area.name.split(","), ...area.locality_aliases].map((name) => name.trim()).filter(Boolean))];
+}

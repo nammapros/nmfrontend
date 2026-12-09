@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { api, getCatalog } from "@/lib/catalog";
 import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
+import { areaPath, getServiceAreas } from "@/lib/service-areas";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -8,10 +9,11 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = site.url.replace(/\/+$/, "");
 
-  const [{ data }, landing, blog] = await Promise.all([
+  const [{ data }, landing, blog, areas] = await Promise.all([
     getCatalog(),
     api.landingPages().catch(() => ({ slugs: [] as string[] })),
     api.blogPosts().catch(() => ({ results: [] })),
+    getServiceAreas().catch(() => []),
   ]);
 
   const now = new Date();
@@ -47,6 +49,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     });
+  }
+
+  // Locality pages come from active service areas, so removed areas leave the sitemap.
+  entries.push({ url: `${origin}/areas`, changeFrequency: "weekly", priority: 0.7 });
+  for (const area of areas) {
+    entries.push({ url: `${origin}${areaPath(area)}`, changeFrequency: "weekly", priority: 0.6 });
   }
 
   // 4. Blog Posts

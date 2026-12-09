@@ -19,7 +19,6 @@ export default function robots(): MetadataRoute.Robots {
           "/finance",
           "/search",
           "/api/*",
-          "/_next/*",
         ],
       },
     ],

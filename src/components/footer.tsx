@@ -63,6 +63,7 @@ export function Footer() {
         <div className="flex flex-col gap-2 text-xs">
           <b className="mb-1 text-white">Company</b>
           <Link href="/about" className="text-white hover:underline underline-offset-2">About us</Link>
+          <Link href="/areas" className="text-white hover:underline underline-offset-2">Service areas</Link>
           <Link href="/blog" className="text-white hover:underline underline-offset-2">Home care guides</Link>
           <Link href="/join-as-technician" className="text-white hover:underline underline-offset-2">Join as a pro</Link>
         </div>

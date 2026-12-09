@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, CalendarClock, IndianRupee, MapPin } from "lucide-react";
 import { ApiError } from "@nammapros/api-client";
+import { areaPath, isListedServiceArea } from "@/lib/service-areas";
 import type { LandingPage } from "@nammapros/types";
 import { ServiceCatalogGrid } from "@/components/service-catalog-grid";
 import { CategoryServiceLayout } from "@/components/category-service-layout";
@@ -206,8 +207,12 @@ export default async function CityLandingPage({ params }: { params: Promise<{ la
           </h2>
           <ul className="flex flex-wrap gap-2">
             {page.areas.map((a) => (
-              <li key={`${a.name}-${a.postal_code}`} className="rounded-full border border-[#EAE3DC] bg-white px-3 py-1.5 text-xs text-[#44403C]">
-                {a.name} · {a.postal_code}
+              <li key={`${a.name}-${a.postal_code}`}>
+                {isListedServiceArea({ postal_code: a.postal_code }) ? (
+                  <Link href={areaPath({ name: a.name, city, postal_code: a.postal_code })} className="rounded-full border border-[#EAE3DC] bg-white px-3 py-1.5 text-xs text-[#44403C] hover:border-[#800020] hover:text-[#800020]">
+                    {a.name} · {a.postal_code}
+                  </Link>
+                ) : <span className="rounded-full border border-[#EAE3DC] bg-white px-3 py-1.5 text-xs text-[#44403C]">{a.name} · {a.postal_code}</span>}
               </li>
             ))}
           </ul>
