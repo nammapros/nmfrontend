@@ -4,7 +4,7 @@ import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
 import { areaPath, getServiceAreas } from "@/lib/service-areas";
 import { site } from "@/lib/site";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = site.url.replace(/\/+$/, "");
