@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { api, getCatalog } from "@/lib/catalog";
+import { api } from "@/lib/catalog";
 import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
 import { areaPath, cityServiceSlug, getServiceAreas, serviceLocalityPath } from "@/lib/service-areas";
 import { site } from "@/lib/site";
@@ -9,11 +9,11 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = site.url.replace(/\/+$/, "");
 
-  const [{ data }, landing, blog, areas] = await Promise.all([
-    getCatalog(),
-    api.landingPages().catch(() => ({ slugs: [] as string[] })),
-    api.blogPosts().catch(() => ({ results: [] })),
-    getServiceAreas().catch(() => []),
+  const [data, landing, blog, areas] = await Promise.all([
+    api.catalog(),
+    api.landingPages(),
+    api.blogPosts(),
+    getServiceAreas(),
   ]);
 
   const now = new Date();
@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   // 2. Category Pages
-  for (const cat of data?.categories ?? []) {
+  for (const cat of data.categories) {
     entries.push({
       url: `${origin}/services?category=${cat.slug}`,
       lastModified: now,
@@ -59,10 +59,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const localServiceUrls = new Set<string>();
   for (const area of areas) {
     const available = new Set(area.service_ids ?? []);
-    for (const category of data?.categories ?? []) {
+    for (const category of data.categories) {
       const citySlug = cityServiceSlug(category.slug, area.city);
       if (!landingSlugSet.has(citySlug)) continue;
-      if (!(data?.services ?? []).some((service) => service.is_active && service.category === category.slug && available.has(service.id))) continue;
+      if (!data.services.some((service) => service.is_active && service.category === category.slug && available.has(service.id))) continue;
       localServiceUrls.add(`${origin}${serviceLocalityPath(category.slug, area)}`);
     }
   }
