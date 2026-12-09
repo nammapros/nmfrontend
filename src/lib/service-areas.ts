@@ -21,6 +21,15 @@ const REFERENCE_PIN_CODES = new Set(`
 600129 600130 600131 603103 603112 603202 603210
 `.trim().split(/\s+/));
 
+// Fill the locality names that are abbreviated in the live service-area records.
+const LOCALITY_NAMES: Record<string, string> = {
+  "600001": "Chennai GPO, Flower Bazaar, Mannady, Mint, Sowcarpet",
+  "600002": "Anna Salai, Anna Road, Chintadripet",
+  "600017": "T. Nagar, Thyagaraya Nagar",
+  "600018": "Teynampet, Teynampet AG Office",
+  "600020": "Adyar, Shastri Nagar",
+};
+
 export function isListedServiceArea(area: Pick<ServiceArea, "postal_code">): boolean {
   return REFERENCE_PIN_CODES.has(area.postal_code);
 }
@@ -46,5 +55,6 @@ export function areaPath(area: Pick<ServiceArea, "name" | "city" | "postal_code"
 }
 
 export function areaLocalities(area: ServiceArea): string[] {
-  return [...new Set([...area.name.split(","), ...area.locality_aliases].map((name) => name.trim()).filter(Boolean))];
+  const names = LOCALITY_NAMES[area.postal_code] ?? area.name;
+  return [...new Set([...names.split(","), ...area.locality_aliases].map((name) => name.trim()).filter(Boolean))];
 }
