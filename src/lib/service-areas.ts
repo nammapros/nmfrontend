@@ -4,6 +4,7 @@ export type ServiceArea = {
   city: string;
   postal_code: string;
   locality_aliases: string[];
+  service_ids: string[];
 };
 
 // PIN codes in the supplied Chennai and nearby-area coverage directory.
@@ -45,7 +46,7 @@ export async function getServiceAreas(): Promise<ServiceArea[]> {
   return (data.results ?? []).filter(isListedServiceArea);
 }
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return value.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
@@ -62,4 +63,20 @@ export function legacyAreaPath(area: Pick<ServiceArea, "name" | "city" | "postal
 export function areaLocalities(area: ServiceArea): string[] {
   const names = LOCALITY_NAMES[area.postal_code] ?? area.name;
   return [...new Set([...names.split(","), ...area.locality_aliases].map((name) => name.trim()).filter(Boolean))];
+}
+
+const SERVICE_WORDS = ["service", "services", "repair", "repairs", "cleaning", "installation", "maintenance"];
+
+export function cityServiceSlug(categorySlug: string, city: string): string {
+  const base = SERVICE_WORDS.some((word) => categorySlug.endsWith(`-${word}`))
+    ? categorySlug : `${categorySlug}-service`;
+  return `${base}-${slugify(city)}`;
+}
+
+export function primaryLocalitySlug(area: ServiceArea): string {
+  return slugify(areaLocalities(area)[0]);
+}
+
+export function serviceLocalityPath(categorySlug: string, area: ServiceArea): string {
+  return `/${cityServiceSlug(categorySlug, area.city)}/${primaryLocalitySlug(area)}`;
 }

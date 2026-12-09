@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, CalendarClock, IndianRupee, MapPin } from "lucide-react";
 import { ApiError } from "@nammapros/api-client";
-import { areaPath, isListedServiceArea } from "@/lib/service-areas";
+import { areaPath, cityServiceSlug, isListedServiceArea } from "@/lib/service-areas";
 import type { LandingPage } from "@nammapros/types";
 import { ServiceCatalogGrid } from "@/components/service-catalog-grid";
+import { ServiceLocalityLinks } from "@/components/service-locality-links";
 import { CategoryServiceLayout } from "@/components/category-service-layout";
 import { api } from "@/lib/catalog";
 import { getCategoryGeneralFaqs } from "@/lib/category-faqs";
@@ -143,6 +144,8 @@ export default async function CityLandingPage({ params }: { params: Promise<{ la
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
             {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />}
             <CategoryServiceLayout category={catDetail.category} services={activeServices} syncUrl={false} />
+            {city && page.slug === cityServiceSlug(catDetail.category.slug, city) &&
+              <ServiceLocalityLinks categorySlug={catDetail.category.slug} categoryName={catDetail.category.name} city={city} serviceIds={activeServices.map((service) => service.id)} />}
           </>
         );
       }

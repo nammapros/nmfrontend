@@ -201,6 +201,7 @@ export interface SeoLandingPage {
 export interface LandingPage {
   kind: "seo_page" | "generated" | "redirect";
   slug: string;
+  area_slug?: string;
   title?: string;
   description?: string;
   heading?: string;

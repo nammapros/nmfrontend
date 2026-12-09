@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { api, getCatalog } from "@/lib/catalog";
 import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
-import { areaPath, getServiceAreas } from "@/lib/service-areas";
+import { areaPath, cityServiceSlug, getServiceAreas, serviceLocalityPath } from "@/lib/service-areas";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +56,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const area of areas) {
     entries.push({ url: `${origin}${areaPath(area)}`, changeFrequency: "weekly", priority: 0.6 });
   }
+  const localServiceUrls = new Set<string>();
+  for (const area of areas) {
+    const available = new Set(area.service_ids ?? []);
+    for (const category of data?.categories ?? []) {
+      const citySlug = cityServiceSlug(category.slug, area.city);
+      if (!landingSlugSet.has(citySlug)) continue;
+      if (!(data?.services ?? []).some((service) => service.is_active && service.category === category.slug && available.has(service.id))) continue;
+      localServiceUrls.add(`${origin}${serviceLocalityPath(category.slug, area)}`);
+    }
+  }
+  for (const url of localServiceUrls) entries.push({ url, changeFrequency: "weekly", priority: 0.7 });
 
   // 4. Blog Posts
   entries.push({
