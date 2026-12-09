@@ -2,6 +2,7 @@
 
 import { MapPin } from "lucide-react";
 import { useServiceLocation } from "@/components/location-provider";
+import { specificLocality } from "@/lib/location-label";
 
 /**
  * Interactive hero eyebrow pill linking visitors directly to the location picker.
@@ -9,8 +10,10 @@ import { useServiceLocation } from "@/components/location-provider";
 export function HeroLocationPill() {
   const { location, openPicker } = useServiceLocation();
 
+  const locality = location ? specificLocality(location) : "";
   const areaLabel = location
-    ? [location.locality, location.city].filter(Boolean).slice(0, 2).join(", ") || location.formatted_address
+    ? [locality, locality.toLowerCase() === location.city.toLowerCase() ? "" : location.city]
+        .filter(Boolean).join(", ") || location.formatted_address
     : null;
 
   const pillText = areaLabel

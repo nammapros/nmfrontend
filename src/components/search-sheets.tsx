@@ -7,6 +7,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { useServiceLocation, type SelectedServiceLocation } from "@/components/location-provider";
 import { bookingApi, bookingRequest, type Address, type LocationSuggestion } from "@/lib/booking-api";
 import { categoryHref, serviceHref } from "@/lib/services";
+import { specificLocality } from "@/lib/location-label";
 
 /** Full-height sheet on phones, centred panel on larger screens. Esc / ✕ / ← close it. */
 function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
@@ -158,7 +159,7 @@ export function LocationSearchSheet({ onClose }: { onClose: () => void }) {
     return () => window.clearTimeout(t);
   }, [q]);
 
-  async function choose(resolved: Omit<SelectedServiceLocation, "supported" | "service_area_name">) {
+  async function choose(resolved: Omit<SelectedServiceLocation, "supported" | "service_area_name">, selectedName = "") {
     setBusy(true);
     setMessage("");
     let supported: boolean | null = null;
@@ -170,7 +171,7 @@ export function LocationSearchSheet({ onClose }: { onClose: () => void }) {
     } catch {
       supported = null;
     }
-    setLocation({ ...resolved, supported, service_area_name: areaName });
+    setLocation({ ...resolved, locality: specificLocality({ ...resolved, service_area_name: areaName }, selectedName), supported, service_area_name: areaName });
     setBusy(false);
     onClose();
   }
@@ -178,7 +179,7 @@ export function LocationSearchSheet({ onClose }: { onClose: () => void }) {
   const pickSuggestion = async (s: LocationSuggestion) => {
     setBusy(true);
     try {
-      await choose(await bookingApi.locationGeocode(s.id));
+      await choose(await bookingApi.locationGeocode(s.id), s.main_text);
     } catch {
       setBusy(false);
       setMessage("Could not find that place. Try another search.");

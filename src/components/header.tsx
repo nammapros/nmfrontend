@@ -19,6 +19,7 @@ import { Brand } from "./brand";
 import { LocationSearchSheet, ServiceSearchSheet } from "./search-sheets";
 import { useServiceLocation } from "./location-provider";
 import { QuickOtpSheet } from "./quick-otp-sheet";
+import { specificLocality } from "@/lib/location-label";
 
 function ProfileMenuDropdown({
   phone,
@@ -146,7 +147,7 @@ export function Header() {
   }
 
   const primaryLabel = location
-    ? [location.locality || location.city, location.postal_code].filter(Boolean).join(", ")
+    ? [specificLocality(location), location.postal_code].filter(Boolean).join(", ")
     : "Select location";
 
   return (

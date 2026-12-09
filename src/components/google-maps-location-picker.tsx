@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, Check, LocateFixed, Loader2, MapPin } from "lucide-react";
 import { bookingApi, type LocationSuggestion, type ServiceAreaCheckResult } from "@/lib/booking-api";
+import { specificLocality } from "@/lib/location-label";
 
 export type PickedLocationResult = {
   formatted_address: string;
@@ -113,7 +114,7 @@ export function GoogleMapsLocationPicker({
       formatted_address: resolved.formatted_address || fallbackLabel || [resolved.locality, resolved.city, resolved.postal_code].filter(Boolean).join(", "),
       house_flat: resolved.house_flat || "",
       street: resolved.street || "",
-      locality: resolved.locality || fallbackLabel,
+      locality: specificLocality({ ...resolved, service_area_name: coverage?.service_area?.name }, fallbackLabel),
       city: resolved.city || "Chennai",
       state: resolved.state || "Tamil Nadu",
       postal_code: resolved.postal_code || "",
