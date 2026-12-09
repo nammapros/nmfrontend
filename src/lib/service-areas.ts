@@ -80,3 +80,11 @@ export function primaryLocalitySlug(area: ServiceArea): string {
 export function serviceLocalityPath(categorySlug: string, area: ServiceArea): string {
   return `/${cityServiceSlug(categorySlug, area.city)}/${primaryLocalitySlug(area)}`;
 }
+
+export function localityServicePath(categorySlug: string, city: string, locality: string): string {
+  return `/${cityServiceSlug(categorySlug, city)}/${slugify(locality)}`;
+}
+
+export function serviceFamilyName(name: string): string {
+  return SERVICE_WORDS.some((word) => name.toLowerCase().endsWith(` ${word}`)) ? name : `${name} service`;
+}
