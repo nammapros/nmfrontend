@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, MapPin } from "lucide-react";
 import { getCatalog } from "@/lib/catalog";
-import { areaLocalities, areaPath, getServiceAreas, type ServiceArea } from "@/lib/service-areas";
+import { areaLocalities, areaPath, getServiceAreas, legacyAreaPath, type ServiceArea } from "@/lib/service-areas";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -12,8 +12,10 @@ export const dynamic = "force-dynamic";
 async function loadArea(slug: string): Promise<ServiceArea> {
   const areas = await getServiceAreas();
   const area = areas.find((candidate) => areaPath(candidate) === `/areas/${slug}`);
-  if (!area) notFound();
-  return area;
+  if (area) return area;
+  const previous = areas.find((candidate) => legacyAreaPath(candidate) === `/areas/${slug}`);
+  if (previous) permanentRedirect(areaPath(previous));
+  notFound();
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {

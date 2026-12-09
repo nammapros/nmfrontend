@@ -5,23 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   const origin = site.url.replace(/\/+$/, "");
 
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/book",
-          "/account",
-          "/bookings",
-          "/bookings/*",
-          "/checkout",
-          "/payments",
-          "/finance",
-          "/search",
-          "/api/*",
-        ],
-      },
-    ],
+    rules: [{ userAgent: "*", allow: "/" }],
     sitemap: `${origin}/sitemap.xml`,
     host: origin,
   };

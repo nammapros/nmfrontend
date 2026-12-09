@@ -50,6 +50,11 @@ function slugify(value: string): string {
 }
 
 export function areaPath(area: Pick<ServiceArea, "name" | "city" | "postal_code">): string {
+  const locality = (LOCALITY_NAMES[area.postal_code] ?? area.name).split(",")[0].trim();
+  return `/areas/${slugify(locality)}-${slugify(area.city)}`;
+}
+
+export function legacyAreaPath(area: Pick<ServiceArea, "name" | "city" | "postal_code">): string {
   const locality = area.name.split(",")[0].trim();
   return `/areas/${slugify(locality)}-${slugify(area.city)}-${area.postal_code}`;
 }
