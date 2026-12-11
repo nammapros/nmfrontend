@@ -98,7 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // 6. Legal Pages
-  const legalPages = ["/terms", "/privacy-policy", "/cancellation-policy"];
+  const legalPages = ["/terms", "/privacy-policy", "/cancellation-policy", "/delete-account"];
   for (const path of legalPages) {
     entries.push({
       url: `${origin}${path}`,

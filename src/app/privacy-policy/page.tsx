@@ -12,17 +12,15 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <ContentPage white eyebrow="Policies" title="Privacy policy" updated={site.policyUpdated}
-      intro={<>This policy explains how {site.legalName} handles your personal data when you use NammaPros.</>}>
-      <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-        Draft for legal review against the Digital Personal Data Protection Act, 2023. Replace bracketed details before launch.
-      </p>
+      intro={<>This policy explains how {site.legalName} handles your personal data when you use the NammaPros website and the NammaPros mobile app.</>}>
       <Section title="What we collect">
         <ul className="list-disc space-y-1.5 pl-5">
           <li><strong>Account:</strong> phone number and, if you add them, name and email.</li>
           <li><strong>Bookings:</strong> service addresses (and map location if you pick one), slots, problem descriptions, photos you upload, reviews.</li>
+          <li><strong>Device location (app):</strong> the NammaPros app uses your phone&apos;s location, only with your permission, to help fill in your service address and check whether we serve your area.</li>
           <li><strong>Payments:</strong> payment status and references from our payment partner. We do not store card numbers or UPI PINs.</li>
           <li><strong>Visit tracking:</strong> while a professional is on the way, their phone shares its location so you can see the arrival time. Sharing stops when they arrive.</li>
-          <li><strong>Device:</strong> basic technical data such as browser type and IP address, used for security.</li>
+          <li><strong>Device:</strong> basic technical data such as browser type, app version and IP address, used for security.</li>
           <li><strong>Website analytics:</strong> page visits and actions such as service views, searches, cart additions, checkout starts and completed bookings may be recorded by Meta Pixel.</li>
         </ul>
       </Section>
@@ -50,7 +48,9 @@ export default function PrivacyPage() {
       <Section title="Your choices and rights">
         <ul className="list-disc space-y-1.5 pl-5">
           <li>Update addresses and message preferences in your <Link href="/account" className="font-semibold text-[#800020] underline">account</Link>.</li>
-          <li>Download a copy of your data, or request deletion of your account, from your <Link href="/account" className="font-semibold text-[#800020] underline">account page</Link>. Deletion is completed within 30 days.</li>
+          <li>Download a copy of your data, or request deletion of your account, from your <Link href="/account" className="font-semibold text-[#800020] underline">account page</Link>, or by emailing{" "}
+            <a href={`mailto:${site.supportEmail}`} className="font-semibold text-[#800020] underline">{site.supportEmail}</a>. See our{" "}
+            <Link href="/delete-account" className="font-semibold text-[#800020] underline">account deletion page</Link> for details. Deletion is completed within 30 days.</li>
           <li>Ask for a correction, or withdraw consent, by contacting our grievance officer.</li>
           <li>Refer friends only with their permission.</li>
         </ul>

@@ -12,10 +12,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <ContentPage white eyebrow="Policies" title="Terms of service" updated={site.policyUpdated}
-      intro={<>These terms apply when you use the NammaPros website or apps to book a service. The platform is operated by {site.legalName}, {site.legalAddress}.</>}>
-      <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-        Draft for legal review. Replace bracketed details and confirm the terms with your legal adviser before launch.
-      </p>
+      intro={<>These terms apply when you use the NammaPros website or mobile app to book a service. The platform is operated by {site.legalName}, {site.legalAddress}.</>}>
       <Section title="1. Our role">
         <p>NammaPros lists home services, takes bookings and assigns verified independent professionals or staff to carry out the work.</p>
       </Section>
@@ -46,10 +43,18 @@ export default function TermsPage() {
         <p>Reviews must be honest and about your own booking. We may hide reviews that are abusive, share personal information or are unrelated to the service. We show your first name and last initial only.</p>
       </Section>
       <Section title="8. Liability">
-        <p>[Liability limits, damage claims process and insurance cover to be confirmed with legal counsel.]</p>
+        <p>
+          We verify professionals before onboarding and expect all work to be carried out with reasonable skill and care.
+          If accidental property damage or a service-related issue occurs during a visit, please report it within 48 hours via{" "}
+          <Link href="/support" className="font-semibold text-[#800020] underline">support</Link> or{" "}
+          <a href={`mailto:${site.supportEmail}`} className="font-semibold text-[#800020] underline">{site.supportEmail}</a> with your booking ID and photos so we can investigate and arrange rework or a fair resolution.
+        </p>
+        <p className="mt-2">
+          To the maximum extent permitted by Indian law, NammaPros&apos;s total aggregate liability arising out of or in connection with any booking is limited to the service fee paid for that booking, and we are not liable for indirect, incidental or consequential losses, or for pre-existing appliance faults or normal wear and tear. Nothing in these terms limits liability that cannot legally be excluded.
+        </p>
       </Section>
       <Section title="9. Changes and governing law">
-        <p>We may update these terms and will show the new date at the top of this page. These terms are governed by the laws of India; courts in [city] have jurisdiction.</p>
+        <p>We may update these terms and will show the new date at the top of this page. These terms are governed by the laws of India; courts in {site.legalCity} have jurisdiction.</p>
       </Section>
       <Section title="10. Contact">
         <p>Questions or complaints: <Link href="/support" className="font-semibold text-[#800020] underline">support</Link>, or our grievance officer {site.grievanceOfficer} at {site.grievanceEmail}.</p>
