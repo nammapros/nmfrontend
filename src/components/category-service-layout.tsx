@@ -77,7 +77,7 @@ function ratingOf(services: Service[]) {
   return count ? { avg: Math.round((total / count) * 100) / 100, count } : null;
 }
 
-export function CategoryServiceLayout({ category, services, initialService, syncUrl = true }: { category: ServiceCategory; services: Service[]; initialService?: string; syncUrl?: boolean }) {
+export function CategoryServiceLayout({ category, services, initialService, syncUrl = true, embedded = false }: { category: ServiceCategory; services: Service[]; initialService?: string; syncUrl?: boolean; embedded?: boolean }) {
   const { location } = useServiceLocation();
   const groups = useMemo(() => groupServices(category, services), [category, services]);
   const [active, setActive] = useState<string>(groups[0]?.key ?? "");
@@ -135,8 +135,6 @@ export function CategoryServiceLayout({ category, services, initialService, sync
         .catch(() => {
           if (active) setCategoryFaqs(curated.slice(0, 5));
         });
-    } else {
-      setCategoryFaqs(curated.slice(0, 5));
     }
 
     return () => {
@@ -195,8 +193,9 @@ export function CategoryServiceLayout({ category, services, initialService, sync
     document.getElementById(sectionId(key))?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const Root = embedded ? "div" : "main";
   return (
-    <main className="bg-white pb-24 xl:pb-12">
+    <Root className="bg-white pb-24 xl:pb-12">
       <div className="container grid gap-6 py-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:py-8 xl:grid-cols-[280px_minmax(0,1fr)_300px]">
         {/* LEFT */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -451,7 +450,7 @@ export function CategoryServiceLayout({ category, services, initialService, sync
       </div>
 
       {detail && <ServiceDetailModal service={detail} onClose={() => setDetail(null)} syncUrl={syncUrl} />}
-    </main>
+    </Root>
   );
 }
 

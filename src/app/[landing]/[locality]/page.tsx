@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { LandingPage, Service, ServiceCategory } from "@nammapros/types";
 import { ApiError } from "@nammapros/api-client";
-import { ServiceCatalogGrid } from "@/components/service-catalog-grid";
+import { CategoryServiceLayout } from "@/components/category-service-layout";
 import { api, getCatalog } from "@/lib/catalog";
 import { areaLocalities, cityServiceSlug, getServiceAreas, localityServicePath, serviceFamilyName, serviceLocalityPath, slugify } from "@/lib/service-areas";
 import { site, toParagraphs } from "@/lib/site";
@@ -51,7 +51,7 @@ const load = cache(async (landing: string, locality: string) => {
   const [editorial, { data: catalog }] = await Promise.all([editorialPage(landing, locality), getCatalog()]);
   const otherCategories = (catalog?.categories ?? []).filter((category) => category.slug !== cityPage.category?.slug
     && catalog?.services.some((service) => service.is_active && service.category === category.slug && availableIds.has(service.id))).slice(0, 8);
-  return { area, areas, matchingAreas, localityName, cityPage, category: categoryData.category, services, faqs: categoryData.faqs, editorial, otherCategories };
+  return { area, areas, matchingAreas, localityName, cityPage, category: categoryData.category, services, editorial, otherCategories };
 });
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function LocalityServicePage({ params }: Params) {
   const { landing, locality } = await params;
-  const { area, areas, matchingAreas, localityName: name, category, services, faqs, editorial, otherCategories } = await load(landing, locality);
+  const { area, areas, matchingAreas, localityName: name, category, services, editorial, otherCategories } = await load(landing, locality);
   const family = serviceFamilyName(category.name);
   const path = localityServicePath(category.slug, area.city, name);
   const nearby = areas.filter((candidate) => candidate.id !== area.id && candidate.city === area.city
@@ -94,12 +94,10 @@ export default async function LocalityServicePage({ params }: Params) {
       <p className="mt-4 max-w-2xl text-sm leading-6 text-[#57534E]">{intro}</p>
       <p className="mt-3 text-xs text-[#57534E]">Service area: {areaLocalities(area).join(", ")} · PIN {matchingAreas.map((item) => item.postal_code).join(", ")}</p>
     </div></section>
-    <section className="container py-10" aria-labelledby="local-services"><h2 id="local-services" className="mb-5 text-xl font-bold text-[#1C1917]">Available {family.toLowerCase()} options</h2>
-      {services.length ? <ServiceCatalogGrid services={services} /> : <p className="text-sm text-[#57534E]">This service is not bookable in this locality yet. Check another area or choose a different service.</p>}
-      <p className="mt-5 text-sm text-[#57534E]">Enter your full address when booking to confirm coverage, the final price and open appointment slots.</p>
-    </section>
+    {services.length ? <CategoryServiceLayout category={category} services={services} syncUrl={false} embedded />
+      : <section className="container py-10"><p className="text-sm text-[#57534E]">This service is not bookable in this locality yet. Check another area or choose a different service.</p></section>}
+    <p className="container pb-10 text-sm text-[#57534E]">Enter your full address when booking to confirm coverage, the final price and open appointment slots.</p>
     {editorial?.content && <section className="container max-w-3xl space-y-3 pb-10 text-sm leading-6 text-[#292524]">{toParagraphs(editorial.content).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
-    {faqs.length > 0 && <section className="container max-w-3xl pb-10"><h2 className="mb-4 text-xl font-bold">Frequently asked questions</h2><div className="space-y-2">{faqs.slice(0, 6).map((faq) => <details key={faq.id} className="rounded-lg border border-[#EAE3DC] p-4"><summary className="cursor-pointer font-semibold">{faq.question}</summary><p className="mt-2 text-sm text-[#57534E]">{faq.answer}</p></details>)}</div></section>}
     {nearby.length > 0 && <section className="container pb-14"><h2 className="mb-4 text-xl font-bold">{family} nearby</h2><ul className="flex flex-wrap gap-2">{nearby.map((candidate) => <li key={candidate.id}><Link href={serviceLocalityPath(category.slug, candidate)} className="inline-block rounded-full border border-[#EAE3DC] px-3 py-2 text-xs hover:border-[#800020] hover:text-[#800020]">{areaLocalities(candidate)[0]}</Link></li>)}</ul></section>}
     {otherCategories.length > 0 && <section className="container pb-14"><h2 className="mb-4 text-xl font-bold">Other services in {name}</h2><ul className="flex flex-wrap gap-2">{otherCategories.map((other) => <li key={other.id}><Link href={localityServicePath(other.slug, area.city, name)} className="inline-block rounded-full border border-[#EAE3DC] px-3 py-2 text-xs hover:border-[#800020] hover:text-[#800020]">{other.name}</Link></li>)}</ul></section>}
   </main>;
