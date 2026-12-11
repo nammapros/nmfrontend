@@ -7,6 +7,7 @@ import Link from "next/link";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useServiceLocation } from "@/components/location-provider";
 import { categoryHref, serviceHref } from "@/lib/services";
+import { selectedLocalityServiceHref, selectedLocalityServicePath } from "@/lib/service-areas";
 
 /**
  * Home page category tiles (3 columns). Each tile either opens a sheet of service categories or links straight
@@ -61,13 +62,14 @@ export const HOME_TILES: Tile[] = [
 ];
 
 export function useResolver(categories: ServiceCategory[], services: Service[]) {
-  const city = useServiceLocation().location?.city;
+  const location = useServiceLocation().location;
+  const city = location?.city;
   const cats = new Set(categories.filter((c) => c.is_active !== false).map((c) => c.slug));
   const svcs = new Map(services.filter((s) => s.is_active !== false).map((s) => [s.slug, s]));
   return (t: Target): string | null => {
-    if (t.kind === "category") return cats.has(t.slug) ? categoryHref(t.slug, city) : null;
+    if (t.kind === "category") return cats.has(t.slug) ? selectedLocalityServicePath(t.slug, location) ?? categoryHref(t.slug, city) : null;
     const s = svcs.get(t.slug);
-    return s ? serviceHref(s, city) : null;
+    return s ? selectedLocalityServiceHref(s, location) ?? serviceHref(s, city) : null;
   };
 }
 

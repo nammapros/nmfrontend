@@ -85,6 +85,40 @@ export function localityServicePath(categorySlug: string, city: string, locality
   return `/${cityServiceSlug(categorySlug, city)}/${slugify(locality)}`;
 }
 
+// These categories have city landing pages backed by locality routes.
+const LOCALITY_CATEGORY_SLUGS = new Set([
+  "ac", "bathroom-cleaning", "carpenter", "cctv", "chimney", "dishwasher",
+  "electrician", "full-house-cleaning", "geyser", "kitchen-cleaning",
+  "microwave-oven", "mosquito-net", "plumber", "refrigerator", "sofa",
+  "tv", "washing-machine", "water-purifier", "water-tank-cleaning",
+]);
+
+export function categoryForCityLanding(pathname: string, city: string): string | null {
+  const landing = pathname.split("/").filter(Boolean)[0];
+  return [...LOCALITY_CATEGORY_SLUGS].find((slug) => cityServiceSlug(slug, city) === landing) ?? null;
+}
+
+export function selectedLocalityServicePath(categorySlug: string, location: {
+  city: string;
+  locality: string;
+  postal_code: string;
+  supported: boolean | null;
+  service_area_name?: string | null;
+} | null): string | null {
+  if (!location?.supported || !location.service_area_name || !location.postal_code || !LOCALITY_CATEGORY_SLUGS.has(categorySlug)) return null;
+  const localities = areaLocalities({
+    id: "", name: location.service_area_name, city: location.city,
+    postal_code: location.postal_code, locality_aliases: [], service_ids: [],
+  });
+  const selected = localities.find((name) => slugify(name) === slugify(location.locality));
+  return localityServicePath(categorySlug, location.city, selected ?? localities[0]);
+}
+
+export function selectedLocalityServiceHref(service: { category: string; slug: string }, location: Parameters<typeof selectedLocalityServicePath>[1]): string | null {
+  const path = selectedLocalityServicePath(service.category, location);
+  return path ? `${path}?service=${encodeURIComponent(service.slug)}` : null;
+}
+
 export function serviceFamilyName(name: string): string {
   return SERVICE_WORDS.some((word) => name.toLowerCase().endsWith(` ${word}`)) ? name : `${name} service`;
 }

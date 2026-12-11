@@ -8,6 +8,8 @@ import { getPackageUnitPaise, pickDefaultPackage, useBookingCart } from "@/compo
 import { ServiceImage } from "@/components/service-image";
 import { serviceListImage } from "@/lib/service-images";
 import { formatInr, formatStartingPrice, serviceHref } from "@/lib/services";
+import { selectedLocalityServiceHref } from "@/lib/service-areas";
+import { useServiceLocation } from "@/components/location-provider";
 import { ServiceDetailModal } from "./service-detail-modal";
 import { isUnavailableHere, useZoneService } from "./zone-pricing-provider";
 
@@ -22,7 +24,8 @@ export function ServiceCard({
   const [showModal, setShowModal] = useState(false);
   const { items, addToCart, updateItemQuantity } = useBookingCart();
   const imgSrc = serviceListImage(service);
-  const detailHref = serviceHref(service);
+  const { location } = useServiceLocation();
+  const detailHref = selectedLocalityServiceHref(service, location) ?? serviceHref(service);
   const defaultPkg = pickDefaultPackage(service);
   const inCart = defaultPkg ? items.find((entry) => entry.pkg.id === defaultPkg.id) : undefined;
   const unitPaise = getPackageUnitPaise(service, defaultPkg);

@@ -2,12 +2,13 @@
 
 import type { Service, ServiceCategory } from "@nammapros/types";
 import { ArrowLeft, ArrowUpRight, Home, Loader2, MapPin, Navigation, Search, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useServiceLocation, type SelectedServiceLocation } from "@/components/location-provider";
 import { bookingApi, bookingRequest, type Address, type LocationSuggestion } from "@/lib/booking-api";
 import { categoryHref, serviceHref } from "@/lib/services";
 import { specificLocality } from "@/lib/location-label";
+import { categoryForCityLanding, selectedLocalityServiceHref, selectedLocalityServicePath } from "@/lib/service-areas";
 
 /** Full-height sheet on phones, centred panel on larger screens. Esc / ✕ / ← close it. */
 function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
@@ -71,7 +72,8 @@ const FALLBACK_TRENDING = ["AC service", "Water tank cleaning", "Washing machine
 /** Service search pop-up: trending searches, then live results (categories and services) as you type. */
 export function ServiceSearchSheet({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const city = useServiceLocation().location?.city;
+  const location = useServiceLocation().location;
+  const city = location?.city;
   const [q, setQ] = useState("");
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
   const [trending, setTrending] = useState<Service[]>([]);
@@ -108,14 +110,14 @@ export function ServiceSearchSheet({ onClose }: { onClose: () => void }) {
             <h2 className="px-4 pt-5 pb-2 text-lg font-bold text-[#1C1917] sm:px-5">Trending searches</h2>
             <ul>
               {trending.length > 0
-                ? trending.map((s) => <Row key={s.id} icon={<Search size={17} />} title={s.name} onClick={() => go(serviceHref(s, city))} />)
+                ? trending.map((s) => <Row key={s.id} icon={<Search size={17} />} title={s.name} onClick={() => go(selectedLocalityServiceHref(s, location) ?? serviceHref(s, city))} />)
                 : FALLBACK_TRENDING.map((t) => <Row key={t} icon={<Search size={17} />} title={t} onClick={() => setQ(t)} />)}
             </ul>
           </>
         ) : (
           <ul aria-live="polite">
-            {matchedCats.map((c) => <Row key={c.id} icon={<Search size={17} />} title={c.name} subtitle="Category" onClick={() => go(categoryHref(c.slug, city))} />)}
-            {results.map((s) => <Row key={s.id} icon={<Search size={17} />} title={s.name} subtitle={s.category_name} onClick={() => go(serviceHref(s, city))} />)}
+            {matchedCats.map((c) => <Row key={c.id} icon={<Search size={17} />} title={c.name} subtitle="Category" onClick={() => go(selectedLocalityServicePath(c.slug, location) ?? categoryHref(c.slug, city))} />)}
+            {results.map((s) => <Row key={s.id} icon={<Search size={17} />} title={s.name} subtitle={s.category_name} onClick={() => go(selectedLocalityServiceHref(s, location) ?? serviceHref(s, city))} />)}
             {!busy && matchedCats.length === 0 && results.length === 0 && (
               <li className="px-5 py-8 text-center text-sm text-[#57534E]">No services match “{q.trim()}”. Try another word, like “AC” or “cleaning”.</li>
             )}
@@ -137,6 +139,8 @@ async function bookingRequestSafe<T>(path: string): Promise<T | null> {
 /** Location pop-up: search location/society/apartment, use current location, saved addresses. */
 export function LocationSearchSheet({ onClose }: { onClose: () => void }) {
   const { setLocation } = useServiceLocation();
+  const router = useRouter();
+  const pathname = usePathname();
   const [q, setQ] = useState("");
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [saved, setSaved] = useState<Address[] | null>(null);
@@ -164,16 +168,25 @@ export function LocationSearchSheet({ onClose }: { onClose: () => void }) {
     setMessage("");
     let supported: boolean | null = null;
     let areaName: string | null = null;
+    let areaCity: string | null = null;
     try {
       const check = await bookingApi.serviceAreaCheck({ postal_code: resolved.postal_code, city: resolved.city, locality: resolved.locality });
       supported = check.supported;
       areaName = check.service_area?.name ?? null;
+      areaCity = check.service_area?.city ?? null;
     } catch {
       supported = null;
     }
-    setLocation({ ...resolved, locality: specificLocality({ ...resolved, service_area_name: areaName }, selectedName), supported, service_area_name: areaName });
+    const selected = { ...resolved, city: areaCity || resolved.city, locality: specificLocality({ ...resolved, service_area_name: areaName }, selectedName), supported, service_area_name: areaName };
+    setLocation(selected);
+    const category = pathname === "/services"
+      ? new URLSearchParams(window.location.search).get("category")
+      : categoryForCityLanding(pathname, selected.city);
+    const destination = category && !new URLSearchParams(window.location.search).has("service")
+      ? selectedLocalityServicePath(category, selected) : null;
     setBusy(false);
     onClose();
+    if (destination && destination !== pathname) router.push(destination);
   }
 
   const pickSuggestion = async (s: LocationSuggestion) => {
