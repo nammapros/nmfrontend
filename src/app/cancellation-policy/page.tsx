@@ -30,7 +30,7 @@ export default function CancellationPolicyPage() {
       </Section>
       <Section title="Refunds">
         <p>
-          Approved refunds go back to the original payment method. The bank or UPI app usually shows the refund within 5–7 working days after approval.
+          Approved refunds go back to the original payment method. Refunds are initiated within 7 business days after approval; the time to show in your account then depends on your bank or UPI app.
           Cash or direct UPI payments made at the visit are refunded by bank transfer or UPI to an account you choose.
         </p>
       </Section>

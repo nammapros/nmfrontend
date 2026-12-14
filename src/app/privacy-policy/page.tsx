@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <ContentPage white eyebrow="Policies" title="Privacy policy" updated={site.policyUpdated}
-      intro={<>This policy explains how {site.legalName} handles your personal data when you use the NammaPros website and the NammaPros mobile app.</>}>
+      intro={<>This policy explains how {site.legalName}, the company that owns and runs NammaPros, handles your personal data when you use the NammaPros website and the NammaPros mobile app.</>}>
       <Section title="What we collect">
         <ul className="list-disc space-y-1.5 pl-5">
           <li><strong>Account:</strong> phone number and, if you add them, name and email.</li>

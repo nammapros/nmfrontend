@@ -43,7 +43,7 @@ export default function AboutPage() {
         </p>
       </Section>
       <Section title="Company details">
-        <p>{site.legalName}<br />{site.legalAddress}</p>
+        <p>NammaPros is a product of {site.legalName}.<br />{site.legalName}, {site.legalAddress}</p>
       </Section>
     </ContentPage>
   );

@@ -20,12 +20,12 @@ export const site = {
   supportPhone: (process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "").trim(),
   supportEmail: (process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "").trim() || "support@nammapros.com",
   supportHours: (process.env.NEXT_PUBLIC_SUPPORT_HOURS ?? "").trim() || "8 AM – 9 PM, every day",
-  legalName: (process.env.NEXT_PUBLIC_LEGAL_NAME ?? "").trim() || "NammaPros",
+  legalName: (process.env.NEXT_PUBLIC_LEGAL_NAME ?? "").trim() || "Purple Squad", // company that owns and runs NammaPros
   legalAddress: (process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "").trim() || "Duvara Pillaiyar Kovil Street, Tirupathur, 635601",
   legalCity: (process.env.NEXT_PUBLIC_LEGAL_CITY ?? "").trim() || "Tirupathur",
   grievanceOfficer: (process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "").trim() || "Dinesh",
   grievanceEmail: (process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "").trim() || "support@nammapros.com",
-  policyUpdated: (process.env.NEXT_PUBLIC_POLICY_UPDATED ?? "").trim() || "11/12/2026",
+  policyUpdated: (process.env.NEXT_PUBLIC_POLICY_UPDATED ?? "").trim() || "14/12/2026",
   reworkDays: Number(process.env.NEXT_PUBLIC_REWORK_DAYS ?? "30"),
 };
 
