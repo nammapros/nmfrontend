@@ -117,10 +117,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={plusJakartaSans.variable}>
       <body className={`${plusJakartaSans.className} pb-16 md:pb-0`}>
         {/* Google Tag Manager */}
+        {/* Loaded by script so it can be skipped inside the NammaPros app's WebView
+            (user agent marker "NammaProsApp"); the app sends nothing to Google Analytics. */}
         <Script
           id="gtm-script"
           strategy="afterInteractive"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-54DPHM9S"
+          dangerouslySetInnerHTML={{
+            __html: `
+              if (!/NammaProsApp/.test(navigator.userAgent)) {
+                var gtm = document.createElement('script');
+                gtm.async = true;
+                gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-54DPHM9S';
+                document.head.appendChild(gtm);
+              }
+            `,
+          }}
         />
         <Script
           id="gtm-datalayer"
@@ -147,7 +158,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           id="meta-pixel"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
+            // Skipped inside the NammaPros app's WebView (user agent marker "NammaProsApp"),
+            // so the app sends nothing to Meta and its Play Data safety stays accurate.
             __html: `
+              if (!/NammaProsApp/.test(navigator.userAgent)) {
               !function(f,b,e,v,n,t,s)
               {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
               n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -158,6 +172,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               'https://connect.facebook.net/en_US/fbevents.js');
               fbq('init', '1665651255199550');
               fbq('track', 'PageView');
+              }
             `,
           }}
         />
