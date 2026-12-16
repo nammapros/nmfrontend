@@ -99,8 +99,6 @@ export default function AboutPage() {
       <Section title="Business details">
         <ul className="list-disc space-y-1.5 pl-5">
           <li><strong>Name:</strong> {site.legalName}</li>
-          <li><strong>Who runs it:</strong> {site.operator}</li>
-          <li><strong>Registration:</strong> {site.registration}</li>
           <li><strong>Address:</strong> {site.legalAddress}</li>
           <li><strong>Phone:</strong> {site.supportPhone} · <strong>Email:</strong> {site.supportEmail}</li>
           <li><strong>Website:</strong> <a href={site.url} className={link}>{site.url.replace(/^https?:\/\//, "")}</a></li>
