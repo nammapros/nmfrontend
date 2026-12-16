@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <ContentPage white eyebrow="Policies" title="Terms of service" updated={site.policyUpdated}
-      intro={<>These terms apply when you use the NammaPros website or mobile app to book a service. The platform is operated by {site.legalName}, {site.legalAddress}.</>}>
+      intro={<>These terms apply when you use the NammaPros website or mobile app to book a service. NammaPros operates the platform.</>}>
       <Section title="1. Our role">
         <p>NammaPros lists home services, takes bookings and assigns verified independent professionals or staff to carry out the work.</p>
       </Section>

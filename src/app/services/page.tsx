@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { site } from "@/lib/site";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { MessageCircle } from "lucide-react";
@@ -114,7 +115,8 @@ export default async function ServicesPage({ searchParams }: { searchParams: Sea
       "@type": "LocalBusiness",
       name: "NammaPros",
       url: siteUrl,
-      telephone: "+919629025814",
+      telephone: site.supportPhone,
+      email: site.supportEmail,
     },
     areaServed: [
       ...TAMIL_NADU_CITIES.map((cityName) => ({ "@type": "City", name: cityName })),

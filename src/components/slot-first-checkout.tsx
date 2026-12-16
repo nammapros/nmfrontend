@@ -921,7 +921,7 @@ export function SlotFirstCheckout({
       <div className={compactSheet ? "space-y-5" : "grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"}>
         {/* Left Main Workspace */}
         <div className="space-y-5">
-          {/* Multi-Service Cart Strip (PurpleSquad-style) */}
+          {/* Multi-service cart strip */}
           {cartItems.length > 0 && step === 0 ? (
             <div className="rounded-lg border border-[#E8E1DB] bg-white p-4 shadow-[0_6px_24px_rgba(28,25,23,0.05)] space-y-3">
               <div className="flex items-center justify-between gap-2">

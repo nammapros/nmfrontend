@@ -92,7 +92,7 @@ export default function DeleteAccountPage() {
 
       <Section title="Contact & grievance officer">
         <p>
-          NammaPros is a product of {site.legalName}, {site.legalAddress}. For questions about your deletion request, contact our grievance officer,{" "}
+          For questions about your NammaPros account deletion request, contact our grievance officer,{" "}
           {site.grievanceOfficer}, at{" "}
           <a href={`mailto:${site.grievanceEmail}`} className="font-semibold text-[#800020] underline">{site.grievanceEmail}</a>.
         </p>

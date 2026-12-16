@@ -43,7 +43,7 @@ export default function AboutPage() {
         </p>
       </Section>
       <Section title="Company details">
-        <p>NammaPros is a product of {site.legalName}.<br />{site.legalName}, {site.legalAddress}</p>
+        <p>NammaPros operates its own home-services platform and customer support. Contact us at <a href={`mailto:${site.supportEmail}`} className="font-semibold text-[#800020] underline">{site.supportEmail}</a> or <a href={`tel:${site.supportPhone}`} className="font-semibold text-[#800020] underline">{site.supportPhone}</a>.</p>
       </Section>
     </ContentPage>
   );

@@ -1,7 +1,6 @@
 /**
  * Business and legal details shown on the support and policy pages.
- * Set these as environment variables before launch; the bracketed defaults make missing
- * details obvious on the page instead of inventing them.
+ * Keep the customer-facing NammaPros identity and support contacts consistent across pages.
  */
 const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
 const canonicalSiteUrl =
@@ -17,15 +16,15 @@ export const site = {
   name: "NammaPros",
   url: canonicalSiteUrl,
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
-  supportPhone: (process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "").trim(),
-  supportEmail: (process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "").trim() || "support@nammapros.com",
+  supportPhone: "+917845660306",
+  supportEmail: "support@nammapros.com",
   supportHours: (process.env.NEXT_PUBLIC_SUPPORT_HOURS ?? "").trim() || "8 AM – 9 PM, every day",
-  legalName: (process.env.NEXT_PUBLIC_LEGAL_NAME ?? "").trim() || "Purple Squad", // company that owns and runs NammaPros
+  legalName: "NammaPros",
   legalAddress: (process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "").trim() || "Duvara Pillaiyar Kovil Street, Tirupathur, 635601",
   legalCity: (process.env.NEXT_PUBLIC_LEGAL_CITY ?? "").trim() || "Tirupathur",
   grievanceOfficer: (process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "").trim() || "Dinesh",
-  grievanceEmail: (process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "").trim() || "support@nammapros.com",
-  policyUpdated: (process.env.NEXT_PUBLIC_POLICY_UPDATED ?? "").trim() || "14/12/2026",
+  grievanceEmail: "support@nammapros.com",
+  policyUpdated: "16/12/2026",
   reworkDays: Number(process.env.NEXT_PUBLIC_REWORK_DAYS ?? "30"),
 };
 

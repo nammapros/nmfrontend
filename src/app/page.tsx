@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { site } from "@/lib/site";
 import {
   CheckCircle2,
   Star,
@@ -65,7 +66,8 @@ export default async function Home() {
     image: `${siteUrl}/images/brand/hero-technicians-pair.webp`,
     description:
       "Verified home technicians across Chennai and Tamil Nadu for AC repair, washing machine service, refrigerator repair, TV wall mounting, water tank cleaning, and home appliances.",
-    telephone: "+919629025814",
+    telephone: site.supportPhone,
+    email: site.supportEmail,
     sameAs: [
       "https://www.instagram.com/nammapros",
       "https://www.facebook.com/profile.php?id=61596482846172",
