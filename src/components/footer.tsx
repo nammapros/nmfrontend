@@ -66,6 +66,7 @@ export function Footer() {
           <Link href="/areas" className="text-white hover:underline underline-offset-2">Service areas</Link>
           <Link href="/blog" className="text-white hover:underline underline-offset-2">Home care guides</Link>
           <Link href="/join-as-technician" className="text-white hover:underline underline-offset-2">Join as a pro</Link>
+          <Link href="/partners" className="text-white hover:underline underline-offset-2">Partner information</Link>
         </div>
 
         <div className="flex flex-col gap-2 text-xs">
@@ -74,6 +75,7 @@ export function Footer() {
           <Link href="/faq" className="text-white hover:underline underline-offset-2">FAQs</Link>
           <Link href="/bookings" className="text-white hover:underline underline-offset-2">My bookings</Link>
           <Link href="/cancellation-policy" className="text-white hover:underline underline-offset-2">Cancellation &amp; refunds</Link>
+          <Link href="/warranty" className="text-white hover:underline underline-offset-2">Service warranty</Link>
           <Link href="/terms" className="text-white hover:underline underline-offset-2">Terms of service</Link>
           <Link href="/privacy-policy" className="text-white hover:underline underline-offset-2">Privacy policy</Link>
         </div>

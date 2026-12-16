@@ -87,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // 5. Informational Pages
-  const infoPages = ["/about", "/faq", "/support", "/join-as-technician"];
+  const infoPages = ["/about", "/faq", "/support", "/join-as-technician", "/partners"];
   for (const path of infoPages) {
     entries.push({
       url: `${origin}${path}`,
@@ -98,7 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // 6. Legal Pages
-  const legalPages = ["/terms", "/privacy-policy", "/cancellation-policy", "/delete-account"];
+  const legalPages = ["/terms", "/privacy-policy", "/cancellation-policy", "/warranty", "/delete-account"];
   for (const path of legalPages) {
     entries.push({
       url: `${origin}${path}`,

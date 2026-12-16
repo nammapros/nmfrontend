@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BadgeCheck, CalendarClock, IndianRupee, Smartphone } from "lucide-react";
 import { ContentPage, Section } from "@/components/content-page";
 
@@ -30,6 +31,9 @@ export default function JoinAsTechnicianPage() {
           </div>
         ))}
       </div>
+      <Section title="Before you apply">
+        <p className="text-sm text-[#57534E]">Read <Link href="/partners" className="font-semibold text-[#800020] underline">how partnering works</Link>: who can join, verification, fees (₹1,500 joining fee after verification, ₹150 per accepted lead) and payouts.</p>
+      </Section>
       <Section title="Ready to apply?">
         <a href={`${PARTNER_APP_URL}/join`} className="inline-flex min-h-[48px] items-center rounded-md bg-[#800020] px-6 text-sm font-bold text-white">
           Request to join

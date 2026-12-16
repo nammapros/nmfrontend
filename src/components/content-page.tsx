@@ -6,6 +6,8 @@ export function ContentPage({
   title,
   intro,
   updated,
+  version,
+  effective,
   white = false,
   children,
 }: {
@@ -13,6 +15,9 @@ export function ContentPage({
   title: string;
   intro?: React.ReactNode;
   updated?: string;
+  /** Policy version and effective date, shown next to "Last updated". */
+  version?: string;
+  effective?: string;
   /** Plain white page background (used by the policy pages). */
   white?: boolean;
   children: React.ReactNode;
@@ -23,7 +28,11 @@ export function ContentPage({
         {eyebrow && <p className="text-xs font-bold uppercase tracking-wider text-[#800020]">{eyebrow}</p>}
         <h1 className="mt-2 font-serif text-3xl font-semibold leading-tight text-[#1C1917] sm:text-4xl">{title}</h1>
         {intro && <div className="mt-3 text-base leading-relaxed text-[#57534E]">{intro}</div>}
-        {updated && <p className="mt-2 text-xs text-[#78716C]">Last updated: {updated}</p>}
+        {(updated || version || effective) && (
+          <p className="mt-2 text-xs text-[#78716C]">
+            {[version && `Version ${version}`, effective && `Effective ${effective}`, updated && `Last updated ${updated}`].filter(Boolean).join(" · ")}
+          </p>
+        )}
         <div className="content-prose mt-8 space-y-6 text-[15px] leading-relaxed text-[#292524]">{children}</div>
       </div>
     </main>

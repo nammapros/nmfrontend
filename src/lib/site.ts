@@ -20,11 +20,23 @@ export const site = {
   supportEmail: "support@nammapros.com",
   supportHours: (process.env.NEXT_PUBLIC_SUPPORT_HOURS ?? "").trim() || "8 AM – 9 PM, every day",
   legalName: "NammaPros",
-  legalAddress: (process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "").trim() || "Duvara Pillaiyar Kovil Street, Tirupathur, 635601",
+  /** Who runs NammaPros. Update with the registered name and numbers once the business is registered. */
+  operator: "NammaPros is run by its founder, Dinesh, as a sole business. It is not yet registered as a company, LLP or partnership firm; registration details will be published here once completed.",
+  registration: "Not yet registered (no CIN, LLPIN or GSTIN at present).",
+  legalAddress: (process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "").trim() || "Duvara Pillaiyar Kovil Street, Tirupathur, Tamil Nadu 635601",
   legalCity: (process.env.NEXT_PUBLIC_LEGAL_CITY ?? "").trim() || "Tirupathur",
   grievanceOfficer: (process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "").trim() || "Dinesh",
   grievanceEmail: "support@nammapros.com",
-  policyUpdated: "16/12/2026",
+  policyUpdated: "16 December 2026",
+  /** Version and effective date shown on every policy page. */
+  policyVersion: "2026.12",
+  policyEffective: "16 December 2026",
+  /** Service timelines the policies promise (business days unless stated). */
+  ackHours: 48,
+  decisionDays: 7,
+  refundInitiationDays: 7,
+  resolutionDays: 15,
+  noShowWaitMinutes: 15,
   reworkDays: Number(process.env.NEXT_PUBLIC_REWORK_DAYS ?? "30"),
 };
 
@@ -56,3 +68,11 @@ export function formatPostDate(value?: string | null) {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
+
+/** The services customers can book today (one list for the About page and the partner page). */
+export const SERVICE_CATEGORIES = [
+  "AC service and repair", "Refrigerator repair", "Washing machine repair", "Microwave oven repair", "TV repair",
+  "Geyser repair", "Water purifier service", "Dishwasher repair", "Chimney cleaning and repair", "Electrician",
+  "Plumber", "Carpenter", "CCTV installation and repair", "Sofa cleaning", "Kitchen cleaning",
+  "Full house cleaning", "Water tank cleaning", "Mosquito net installation",
+];
