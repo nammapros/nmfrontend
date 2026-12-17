@@ -15,8 +15,8 @@ const canonicalSiteUrl =
 export const site = {
   name: "NammaPros",
   url: canonicalSiteUrl,
-  whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
-  supportPhone: "+917845660306",
+  whatsappNumber: ((process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").trim() || "919944650306").replace(/\D/g, ""),
+  supportPhone: "+919944650306",
   supportEmail: "support@nammapros.com",
   supportHours: (process.env.NEXT_PUBLIC_SUPPORT_HOURS ?? "").trim() || "8 AM – 9 PM, every day",
   legalName: "NammaPros",
