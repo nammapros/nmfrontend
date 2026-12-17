@@ -77,6 +77,7 @@ export function Footer() {
           <Link href="/cancellation-policy" className="text-white hover:underline underline-offset-2">Cancellation &amp; refunds</Link>
           <Link href="/warranty" className="text-white hover:underline underline-offset-2">Service warranty</Link>
           <Link href="/terms" className="text-white hover:underline underline-offset-2">Terms of service</Link>
+          <Link href="/partner-terms" className="text-white hover:underline underline-offset-2">Partner terms</Link>
           <Link href="/privacy-policy" className="text-white hover:underline underline-offset-2">Privacy policy</Link>
         </div>
       </div>

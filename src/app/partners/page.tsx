@@ -25,7 +25,8 @@ export default function PartnersPage() {
         <p>
           Partners are independent, self-employed service providers, not NammaPros employees. You choose when to go online and which job
           requests to accept. Your rights and duties are set out in the Vendor Partner Agreement you accept in the Partner app before you
-          join, including our rules on behaviour, pricing, customer privacy and cancellations.
+          join, including our rules on behaviour, pricing, customer privacy and cancellations. Read the full{" "}
+          <Link href="/partner-terms" className={link}>partner terms</Link>.
         </p>
       </Section>
 
