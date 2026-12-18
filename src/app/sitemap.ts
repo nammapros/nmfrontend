@@ -7,7 +7,35 @@ import { isCanonicalStaticLanding, RETAINED_LOCALITY_PATHS } from "@/lib/seo-ind
 
 export const dynamic = "force-dynamic";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+let cached: { entries: MetadataRoute.Sitemap; expiresAt: number } | null = null;
+let pending: Promise<MetadataRoute.Sitemap> | null = null;
+
+export default function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (cached && Date.now() < cached.expiresAt) return Promise.resolve(cached.entries);
+  if (pending) return pending;
+  pending = (async () => {
+    try {
+      let entries: MetadataRoute.Sitemap;
+      try {
+        entries = await buildSitemap();
+      } catch {
+        // The API can briefly return 429 when many URLs are crawled together.
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        entries = await buildSitemap();
+      }
+      cached = { entries, expiresAt: Date.now() + 3600_000 };
+      return entries;
+    } catch (error) {
+      if (cached) return cached.entries;
+      throw error;
+    } finally {
+      pending = null;
+    }
+  })();
+  return pending;
+}
+
+async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = site.url.replace(/\/+$/, "");
 
   const [data, landing, blog, areas] = await Promise.all([
@@ -30,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const activeServices = data.services.filter((service) => service.is_active);
   const activeCategories = data.categories.filter((category) =>
     category.is_active && activeServices.some((service) => service.category === category.slug));
+  const activeCategorySlugs = new Set(activeCategories.map((category) => category.slug));
   for (const cat of activeCategories) {
     entries.push({
       url: `${origin}/services?category=${cat.slug}`,
@@ -41,7 +70,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 3. City & Service SEO Landing Pages (Backend + Static Keyword Research Pages)
   const landingSlugSet = new Set<string>([
     ...landing.slugs,
-    ...SEO_LANDING_PAGES.filter(isCanonicalStaticLanding).map((p) => p.slug),
+    ...SEO_LANDING_PAGES.filter((page) =>
+      activeCategorySlugs.has(page.categorySlug) && isCanonicalStaticLanding(page)).map((p) => p.slug),
   ]);
   for (const slug of landingSlugSet) {
     entries.push({
