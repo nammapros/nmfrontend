@@ -4,6 +4,7 @@ import { SEO_LANDING_PAGES } from "@/lib/seo-keywords";
 import { areaLocalities, areaPath, cityServiceSlug, getServiceAreas, localityServicePath } from "@/lib/service-areas";
 import { site } from "@/lib/site";
 import { isCanonicalStaticLanding, RETAINED_LOCALITY_PATHS } from "@/lib/seo-indexing";
+import fallbackUrls from "@/lib/sitemap-fallback.json";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +26,13 @@ export default function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
       cached = { entries, expiresAt: Date.now() + 3600_000 };
       return entries;
-    } catch (error) {
+    } catch {
       if (cached) return cached.entries;
-      throw error;
+      // A cold instance can start while the API is throttled. Serve the last
+      // verified sitemap snapshot briefly, then try the live source again.
+      const entries = fallbackUrls.map((url) => ({ url }));
+      cached = { entries, expiresAt: Date.now() + 60_000 };
+      return entries;
     } finally {
       pending = null;
     }

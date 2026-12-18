@@ -51,8 +51,9 @@ async function load(slug: string): Promise<LandingPage> {
             category_id: detail.category.id,
           })),
         };
-      } catch {
-        notFound();
+      } catch (fallbackError) {
+        if (fallbackError instanceof ApiError && fallbackError.status === 404) notFound();
+        throw fallbackError;
       }
     }
     throw error;

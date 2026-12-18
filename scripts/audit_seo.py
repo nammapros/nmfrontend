@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from pathlib import Path
@@ -22,13 +23,20 @@ FIELDS = (
     "title", "description", "h1", "h1_count", "schema_types", "internal_links",
     "error",
 )
+_thread = threading.local()
+
+
+def session() -> requests.Session:
+    if not hasattr(_thread, "session"):
+        _thread.session = requests.Session()
+    return _thread.session
 
 
 def audit(url: str) -> dict[str, str | int]:
     row: dict[str, str | int] = {key: "" for key in FIELDS}
     row["url"] = url
     try:
-        response = requests.get(url, timeout=30, headers={"User-Agent": "NammaProsSEOAudit/1.0"})
+        response = session().get(url, timeout=30, headers={"User-Agent": "NammaProsSEOAudit/1.0"})
         row["status"] = response.status_code
         row["final_url"] = response.url
         row["x_robots_tag"] = response.headers.get("x-robots-tag", "")

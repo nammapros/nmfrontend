@@ -7,20 +7,28 @@ export class ApiError extends Error {
 export function createApiClient(baseUrl: string, timeoutMs = 6000) {
   const origin = baseUrl.replace(/\/$/, "");
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const response = await fetch(`${origin}/api/v1${path}`, { ...init, signal: controller.signal, ...((init as { next?: unknown }).next ? {} : { cache: init.cache ?? "no-store" }) });
-      if (!response.ok) {
-        const body = await response.json().catch(() => null) as ApiErrorBody | null;
-        throw new ApiError(body?.error?.message ?? "The service is temporarily unavailable.", response.status, body?.error?.code ?? "API_ERROR");
+    const attempts = !init.method || init.method.toUpperCase() === "GET" ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(`${origin}/api/v1${path}`, { ...init, signal: controller.signal, ...((init as { next?: unknown }).next ? {} : { cache: init.cache ?? "no-store" }) });
+        if (response.status === 429 && attempt + 1 < attempts) {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+          continue;
+        }
+        if (!response.ok) {
+          const body = await response.json().catch(() => null) as ApiErrorBody | null;
+          throw new ApiError(body?.error?.message ?? "The service is temporarily unavailable.", response.status, body?.error?.code ?? "API_ERROR");
+        }
+        return await response.json() as T;
+      } catch (error) {
+        if (error instanceof ApiError) throw error;
+        if (controller.signal.aborted) throw new ApiError("The request timed out. Please try again.", 0, "TIMEOUT");
+        throw new ApiError("We cannot reach the service right now.", 0, "NETWORK_ERROR");
+      } finally { clearTimeout(timeout); }
       }
-      return await response.json() as T;
-    } catch (error) {
-      if (error instanceof ApiError) throw error;
-      if (controller.signal.aborted) throw new ApiError("The request timed out. Please try again.", 0, "TIMEOUT");
-      throw new ApiError("We cannot reach the service right now.", 0, "NETWORK_ERROR");
-    } finally { clearTimeout(timeout); }
+    throw new ApiError("The service is temporarily unavailable.", 429, "THROTTLED");
   }
   return {
     catalog: () => request<CatalogResponse>("/catalog/"),
