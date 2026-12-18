@@ -44,7 +44,7 @@ export function createApiClient(baseUrl: string, timeoutMs = 6000) {
       request<{ results: FaqItem[] }>(`/faqs/${params ? `?${new URLSearchParams(params as Record<string, string>)}` : ""}`, { next: { revalidate: 300 } } as RequestInit),
     seoPages: () => request<{ results: SeoLandingPage[] }>("/seo-pages/", { next: { revalidate: 300 } } as RequestInit),
     seoPage: (slug: string) => request<SeoLandingPage>(`/seo-pages/${encodeURIComponent(slug)}/`, { next: { revalidate: 300 } } as RequestInit),
-    landingPages: () => request<{ slugs: string[] }>("/landing-pages/", { next: { revalidate: 3600 } } as RequestInit),
+    landingPages: () => request<{ slugs: string[]; locality_paths?: string[] }>("/landing-pages/", { next: { revalidate: 3600 } } as RequestInit),
     landingPage: (slug: string) => request<LandingPage>(`/landing-pages/${encodeURIComponent(slug)}/`, { next: { revalidate: 300 } } as RequestInit),
     popularServices: (limit = 4) => request<{ services: Service[] }>(`/services/?popular=true&limit=${limit}`),
   };

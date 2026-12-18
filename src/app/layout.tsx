@@ -61,9 +61,6 @@ export const metadata: Metadata = {
   creator: "NammaPros",
   publisher: "NammaPros Home Services",
   formatDetection: { email: false, address: false, telephone: false },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: "NammaPros | Verified Home Services & Appliance Repair in Chennai",
     description:
@@ -87,17 +84,6 @@ export const metadata: Metadata = {
     description:
       "Book verified home technicians across Chennai and Tamil Nadu with upfront pricing and a 30-day warranty.",
     images: ["/images/brand/hero-technicians-pair.webp"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
   icons: {
     icon: [
