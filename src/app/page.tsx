@@ -16,6 +16,8 @@ import { api, getCatalog } from "@/lib/catalog";
 import { pickPopularServices } from "@/lib/services";
 import { resolveUploadedMediaUrl } from "@/lib/service-images";
 
+const CUSTOMER_APP_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.nammapros.customer&pcampaignid=web_share";
+
 export const metadata: Metadata = {
   title: "NammaPros | India's Trusted Home Services & Appliance Repair",
   description:
@@ -213,9 +215,9 @@ export default async function Home() {
       {/* 7. App download banner managed from the admin panel */}
       {appBannerImage && (
         <section className="container py-8 sm:py-12" aria-label="Get the NammaPros app">
-          {appBanner?.target_url
-            ? <a href={appBanner.target_url} aria-label={appBanner.title || "Open the NammaPros app link"}>{appBannerArtwork}</a>
-            : appBannerArtwork}
+          <a href={appBanner?.target_url?.trim() || CUSTOMER_APP_PLAY_STORE_URL} aria-label={appBanner?.title || "Get the NammaPros app on Google Play"}>
+            {appBannerArtwork}
+          </a>
         </section>
       )}
 
