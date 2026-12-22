@@ -94,7 +94,7 @@ function Card({ service: base, onOpen }: { service: Service; onOpen: (s: Service
         <button type="button" onClick={() => onOpen(base)} aria-label={`Open ${service.name}`}
           className="group relative block aspect-square w-full overflow-hidden rounded-2xl bg-[#F4EFE9] outline-none ring-[#800020]/40 focus-visible:ring-2">
           {img ? (
-            <ServiceImage src={img} alt="" fit="cover" />
+            <ServiceImage src={img} alt="" fit="cover" sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 44vw" />
           ) : (
             <span className="grid h-full w-full place-items-center text-[#800020]/60"><Sparkles size={28} /></span>
           )}

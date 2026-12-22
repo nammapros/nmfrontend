@@ -14,7 +14,7 @@ import { RecentReviewsCarousel } from "@/components/recent-reviews-carousel";
 import { SpotlightBanners } from "@/components/spotlight-banners";
 import { api, getCatalog } from "@/lib/catalog";
 import { pickPopularServices } from "@/lib/services";
-import { resolveUploadedMediaUrl } from "@/lib/service-images";
+import { cloudinaryImageUrl, isCloudinaryImage, resolveUploadedMediaUrl } from "@/lib/service-images";
 
 const CUSTOMER_APP_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.nammapros.customer&pcampaignid=web_share";
 
@@ -42,11 +42,19 @@ export default async function Home() {
   const appBanner = data?.app_download_banner;
   const appBannerImage = resolveUploadedMediaUrl(appBanner?.desktop_image_url);
   const appBannerMobileImage = resolveUploadedMediaUrl(appBanner?.mobile_image_url);
+  const optimizedAppBannerImage = appBannerImage && isCloudinaryImage(appBannerImage)
+    ? cloudinaryImageUrl(appBannerImage, 1600)
+    : appBannerImage;
+  const optimizedAppBannerMobileImage = appBannerMobileImage && isCloudinaryImage(appBannerMobileImage)
+    ? cloudinaryImageUrl(appBannerMobileImage, 768)
+    : appBannerMobileImage || (appBannerImage && isCloudinaryImage(appBannerImage)
+      ? cloudinaryImageUrl(appBannerImage, 768)
+      : null);
   const appBannerArtwork = appBannerImage ? (
     <picture>
-      {appBannerMobileImage && <source media="(max-width: 639px)" srcSet={appBannerMobileImage} />}
+      {optimizedAppBannerMobileImage && <source media="(max-width: 639px)" srcSet={optimizedAppBannerMobileImage} />}
       <Image
-        src={appBannerImage}
+        src={optimizedAppBannerImage!}
         alt={appBanner?.title || "Download the NammaPros app"}
         width={1600}
         height={534}

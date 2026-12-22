@@ -8,7 +8,7 @@ export function BlogCard({ post, headingLevel = 3 }: { post: BlogPost; headingLe
   return (
     <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#ECE8F1] bg-white shadow-[0_3px_16px_rgba(38,27,53,0.035)] transition hover:-translate-y-1 hover:border-[#800020]/30 hover:shadow-[0_14px_32px_rgba(38,27,53,0.1)]">
       <div className="relative aspect-[1.52] w-full overflow-hidden bg-[#F4EFE9]">
-        <ServiceImage src={post.cover_image_url || "/images/categories/home-appliances.jpeg"} alt="" fit="cover" zoomOnHover />
+        <ServiceImage src={post.cover_image_url || "/images/categories/home-appliances.jpeg"} alt="" fit="cover" zoomOnHover sizes="(min-width: 768px) 33vw, 100vw" />
         <span className="absolute right-3 top-3 rounded-md bg-[#241E29]/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">Article</span>
       </div>
       <div className="flex flex-1 flex-col px-4 pb-5 pt-4 sm:px-5">

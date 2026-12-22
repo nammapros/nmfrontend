@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { HOME_TILES, SubSheet, useResolver, type Target, type Tile } from "@/components/home-category-grid";
+import { cloudinaryImageLoader, isCloudinaryImage } from "@/lib/service-images";
 
 export function SpotlightBanners({ categories, services, banners }: { categories: ServiceCategory[]; services: Service[]; banners: HomepageBannerItem[] }) {
   const resolve = useResolver(categories, services);
@@ -53,8 +54,13 @@ export function SpotlightBanners({ categories, services, banners }: { categories
 
   if (items.length === 0) return null;
 
-  const picture = (b: (typeof items)[number]) => (
-    <Image src={b.image} alt={b.alt} width={788} height={442} unoptimized
+  const picture = (b: (typeof items)[number], index: number) => (
+    <Image src={b.image} alt={b.alt} width={788} height={442}
+      loader={isCloudinaryImage(b.image) ? cloudinaryImageLoader : undefined}
+      unoptimized={!isCloudinaryImage(b.image)}
+      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 86vw"
+      loading={index === 0 ? "eager" : "lazy"}
+      fetchPriority={index === 0 ? "high" : "auto"}
       className="aspect-[788/442] h-auto w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
   );
   const cardClass = "group block w-full overflow-hidden rounded-2xl text-left outline-none ring-[#800020]/40 focus-visible:ring-2";
@@ -66,12 +72,12 @@ export function SpotlightBanners({ categories, services, banners }: { categories
       <div className="relative">
         <ul ref={rowRef}
           className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:scroll-px-0 sm:px-0">
-          {items.map((b) => (
+          {items.map((b, index) => (
             <li key={b.key} className="w-[86%] shrink-0 snap-start sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]">
               {b.href ? (
-                <Link href={b.href} className={cardClass}>{picture(b)}</Link>
+                <Link href={b.href} className={cardClass}>{picture(b, index)}</Link>
               ) : (
-                <button type="button" onClick={() => setSheet(b.tile)} aria-haspopup="dialog" className={cardClass}>{picture(b)}</button>
+                <button type="button" onClick={() => setSheet(b.tile)} aria-haspopup="dialog" className={cardClass}>{picture(b, index)}</button>
               )}
             </li>
           ))}

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { resolveUploadedMediaUrl } from "@/lib/service-images";
+import { cloudinaryImageLoader, isCloudinaryImage, resolveUploadedMediaUrl } from "@/lib/service-images";
 
 type ServiceImageProps = {
   fit?: "cover" | "contain";
@@ -55,6 +55,7 @@ export function ServiceImage({
         alt={alt}
         fill
         priority={priority}
+        loader={isCloudinaryImage(imageSrc) ? cloudinaryImageLoader : undefined}
         unoptimized={isLocalBackendImage(imageSrc)}
         placeholder="blur"
         blurDataURL={WARM_BLUR_DATA_URL}

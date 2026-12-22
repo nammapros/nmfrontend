@@ -30,6 +30,37 @@ export function resolveUploadedMediaUrl(src: string | null | undefined): string 
   return `${API_ORIGIN}/${clean}`;
 }
 
+/** Deliver uploaded Cloudinary images at the width the browser actually needs. */
+export function cloudinaryImageUrl(src: string, width: number): string {
+  try {
+    const url = new URL(src);
+    if (url.protocol !== "https:" || url.hostname !== "res.cloudinary.com" || !url.pathname.includes("/image/upload/")) {
+      return src;
+    }
+    const safeWidth = Math.max(1, Math.round(width));
+    url.pathname = url.pathname.replace(
+      "/image/upload/",
+      `/image/upload/c_limit,w_${safeWidth}/f_auto/q_auto/`,
+    );
+    return url.toString();
+  } catch {
+    return src;
+  }
+}
+
+export function isCloudinaryImage(src: string): boolean {
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" && url.hostname === "res.cloudinary.com" && url.pathname.includes("/image/upload/");
+  } catch {
+    return false;
+  }
+}
+
+export function cloudinaryImageLoader({ src, width }: { src: string; width: number }): string {
+  return cloudinaryImageUrl(src, width);
+}
+
 export function serviceBannerImage(service: ServiceImageFields): string | null {
   return resolveUploadedMediaUrl(service.banner_image || service.landing_thumbnail);
 }
