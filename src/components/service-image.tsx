@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { cloudinaryImageLoader, isCloudinaryImage, resolveUploadedMediaUrl } from "@/lib/service-images";
+import { cloudinaryImageSrcSet, cloudinaryImageUrl, isCloudinaryImage, resolveUploadedMediaUrl } from "@/lib/service-images";
 
 type ServiceImageProps = {
   fit?: "cover" | "contain";
@@ -34,6 +34,7 @@ export function ServiceImage({
 }: ServiceImageProps) {
   const [failed, setFailed] = useState(false);
   const imageSrc = failed ? null : resolveUploadedMediaUrl(src);
+  const cloudinary = imageSrc ? isCloudinaryImage(imageSrc) : false;
 
   // Strict rule: if no admin-uploaded image exists, render nothing.
   if (!imageSrc) {
@@ -50,20 +51,24 @@ export function ServiceImage({
       }}
       className={className}
     >
-      <Image
-        src={imageSrc}
-        alt={alt}
-        fill
-        priority={priority}
-        loader={isCloudinaryImage(imageSrc) ? cloudinaryImageLoader : undefined}
-        unoptimized={isLocalBackendImage(imageSrc)}
-        placeholder="blur"
-        blurDataURL={WARM_BLUR_DATA_URL}
-        sizes={sizes}
-        style={{ objectFit: fit }}
-        className={`${zoomOnHover ? "transition-transform duration-300 ease-out group-hover:scale-[1.03]" : ""} ${imageClassName || ""}`}
-        onError={() => setFailed(true)}
-      />
+      <picture>
+        {cloudinary && <source srcSet={cloudinaryImageSrcSet(imageSrc, [320, 480, 640, 960, 1280])} sizes={sizes} />}
+        <Image
+          src={cloudinary ? cloudinaryImageUrl(imageSrc, 960) : imageSrc}
+          alt={alt}
+          fill
+          priority={priority && !cloudinary}
+          loading={priority && cloudinary ? "eager" : undefined}
+          fetchPriority={priority && cloudinary ? "high" : undefined}
+          unoptimized={cloudinary || isLocalBackendImage(imageSrc)}
+          placeholder="blur"
+          blurDataURL={WARM_BLUR_DATA_URL}
+          sizes={sizes}
+          style={{ objectFit: fit }}
+          className={`${zoomOnHover ? "transition-transform duration-300 ease-out group-hover:scale-[1.03]" : ""} ${imageClassName || ""}`}
+          onError={() => setFailed(true)}
+        />
+      </picture>
     </div>
   );
 }

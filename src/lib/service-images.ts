@@ -57,8 +57,8 @@ export function isCloudinaryImage(src: string): boolean {
   }
 }
 
-export function cloudinaryImageLoader({ src, width }: { src: string; width: number }): string {
-  return cloudinaryImageUrl(src, width);
+export function cloudinaryImageSrcSet(src: string, widths: number[]): string {
+  return widths.map((width) => `${cloudinaryImageUrl(src, width)} ${width}w`).join(", ");
 }
 
 export function serviceBannerImage(service: ServiceImageFields): string | null {

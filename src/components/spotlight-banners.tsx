@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { HOME_TILES, SubSheet, useResolver, type Target, type Tile } from "@/components/home-category-grid";
-import { cloudinaryImageLoader, isCloudinaryImage } from "@/lib/service-images";
+import { cloudinaryImageSrcSet, cloudinaryImageUrl, isCloudinaryImage } from "@/lib/service-images";
 
 export function SpotlightBanners({ categories, services, banners }: { categories: ServiceCategory[]; services: Service[]; banners: HomepageBannerItem[] }) {
   const resolve = useResolver(categories, services);
@@ -54,15 +54,21 @@ export function SpotlightBanners({ categories, services, banners }: { categories
 
   if (items.length === 0) return null;
 
-  const picture = (b: (typeof items)[number], index: number) => (
-    <Image src={b.image} alt={b.alt} width={788} height={442}
-      loader={isCloudinaryImage(b.image) ? cloudinaryImageLoader : undefined}
-      unoptimized={!isCloudinaryImage(b.image)}
-      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 86vw"
-      loading={index === 0 ? "eager" : "lazy"}
-      fetchPriority={index === 0 ? "high" : "auto"}
-      className="aspect-[788/442] h-auto w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
-  );
+  const picture = (b: (typeof items)[number], index: number) => {
+    const cloudinary = isCloudinaryImage(b.image);
+    const sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 86vw";
+    return (
+      <picture>
+        {cloudinary && <source srcSet={cloudinaryImageSrcSet(b.image, [480, 640, 788, 960, 1280])} sizes={sizes} />}
+        <Image src={cloudinary ? cloudinaryImageUrl(b.image, 788) : b.image} alt={b.alt} width={788} height={442}
+          unoptimized
+          sizes={sizes}
+          loading={index === 0 ? "eager" : "lazy"}
+          fetchPriority={index === 0 ? "high" : "auto"}
+          className="aspect-[788/442] h-auto w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+      </picture>
+    );
+  };
   const cardClass = "group block w-full overflow-hidden rounded-2xl text-left outline-none ring-[#800020]/40 focus-visible:ring-2";
   const arrow = "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[#E2D9D0] bg-white text-[#1C1917] shadow-md transition hover:border-[#800020] hover:text-[#800020] disabled:cursor-default disabled:opacity-40 disabled:hover:border-[#E2D9D0] disabled:hover:text-[#1C1917] sm:grid";
 
