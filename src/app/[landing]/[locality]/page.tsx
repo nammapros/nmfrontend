@@ -62,10 +62,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = editorial?.title || `${family} in ${localityName}, ${area.city}`;
   const description = editorial?.description || `Explore ${family.toLowerCase()} options available in ${localityName}, ${area.city}. Compare current service details and check your address before booking.`;
   const path = localityServicePath(category.slug, area.city, localityName);
-  const canonical = services.length && isIndependentLocalityPage(path, editorial)
-    ? path : `/${landing}`;
+  const indexable = services.length > 0 && isIndependentLocalityPage(path, editorial);
+  const canonical = indexable ? path : `/${landing}`;
   return { title, description, alternates: { canonical },
-    robots: { index: services.length > 0, follow: true },
+    robots: { index: indexable, follow: true },
     openGraph: { title, description, url: canonical } };
 }
 
