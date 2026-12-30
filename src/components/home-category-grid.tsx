@@ -19,8 +19,8 @@ export type Tile = { key: string; label: string; image?: string; icon?: LucideIc
 const CAT = (slug: string): Target => ({ kind: "category", slug });
 /** Appliance pictures with the grey square removed (transparent copies of the category icons). */
 const IMG = (name: string) => `/images/home-icons/appliances/${name}.png`;
-/** NammaPros home and pop-up icons (transparent PNGs). */
-const HOME = (name: string) => `/images/home-icons/${name}.png`;
+/** NammaPros home and pop-up icons (transparent WebP). */
+const HOME = (name: string) => `/images/home-icons/${name}.webp`;
 
 export const HANDYMAN_POPUP: Tile = {
   key: "handyman", label: "Electrician, Plumber, Carpenter", image: HOME("handyman"),
