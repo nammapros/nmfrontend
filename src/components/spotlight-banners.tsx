@@ -18,7 +18,9 @@ export function SpotlightBanners({ categories, services, banners }: {
   const closeSheet = useCallback(() => setSheet(null), []);
   const items = banners.map((b) => {
     const target = b.target_url || "";
-    const [kind, slug] = target.split(":", 2);
+    const [rawKind = "", rawSlug = ""] = target.split(":", 2);
+    const kind = rawKind.trim();
+    const slug = rawSlug.trim();
     const bareCategorySlug = !target.includes(":") && !target.startsWith("/") && categories.some((category) => category.slug === target && category.is_active !== false)
       ? target
       : null;
