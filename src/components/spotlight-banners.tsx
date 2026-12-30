@@ -19,7 +19,14 @@ export function SpotlightBanners({ categories, services, banners }: {
   const items = banners.map((b) => {
     const target = b.target_url || "";
     const [kind, slug] = target.split(":", 2);
-    const resolvedTarget: Target | null = kind === "category" || kind === "service" ? { kind, slug } : null;
+    const bareCategorySlug = !target.includes(":") && !target.startsWith("/") && categories.some((category) => category.slug === target && category.is_active !== false)
+      ? target
+      : null;
+    const resolvedTarget: Target | null = kind === "category" || kind === "service"
+      ? { kind, slug }
+      : bareCategorySlug
+        ? { kind: "category", slug: bareCategorySlug }
+        : null;
     return {
       key: b.id,
       image: b.desktop_image_url || b.mobile_image_url || "",
