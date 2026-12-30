@@ -27,7 +27,10 @@ export function SpotlightBanners({ categories, services, banners }: {
       href: resolvedTarget ? resolve(resolvedTarget) : target.startsWith("/") && !target.startsWith("//") ? target : null,
       tile: kind === "popup" ? HOME_TILES.find((t) => t.key === slug) ?? null : null,
     };
-  }).filter((b) => b.image && (b.href || b.tile));
+  // Keep active banner artwork visible even when its destination no longer resolves
+  // (for example, a service slug was renamed or hidden). The admin can still
+  // correct the destination without the customer homepage silently dropping it.
+  }).filter((b) => b.image);
 
   const rowRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -87,7 +90,11 @@ export function SpotlightBanners({ categories, services, banners }: {
               {b.href ? (
                 <Link href={b.href} className={cardClass}>{picture(b, index)}</Link>
               ) : (
-                <button type="button" onClick={() => setSheet(b.tile)} aria-haspopup="dialog" className={cardClass}>{picture(b, index)}</button>
+                b.tile ? (
+                  <button type="button" onClick={() => setSheet(b.tile)} aria-haspopup="dialog" className={cardClass}>{picture(b, index)}</button>
+                ) : (
+                  <div className={cardClass} aria-label={`${b.alt} service banner`}>{picture(b, index)}</div>
+                )
               )}
             </li>
           ))}
