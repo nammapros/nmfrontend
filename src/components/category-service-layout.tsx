@@ -48,7 +48,11 @@ export function groupServices(category: ServiceCategory, services: Service[]): G
       return { key, label, services: members };
     }).filter((group) => group.services.length > 0);
     const additional = services.filter((service) => !assigned.has(service.slug));
-    if (additional.length) groups.push({ key: "other", label: "Other services", services: additional });
+    if (additional.length) groups.push({
+      key: "other",
+      label: category.slug === "electrician" ? "Book a consultation" : "Other services",
+      services: additional,
+    });
     return groups;
   }
   const isAc = ["ac", "air-conditioning"].includes(category.slug);
