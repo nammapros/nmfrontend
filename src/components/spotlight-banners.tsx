@@ -1,6 +1,6 @@
 "use client";
 
-import type { HomepageBannerItem, Service, ServiceCategory } from "@nammapros/types";
+import type { HomepageBannerItem } from "@nammapros/types";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +8,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { HOME_TILES, SubSheet, useResolver, type Target, type Tile } from "@/components/home-category-grid";
 import { cloudinaryImageSrcSet, cloudinaryImageUrl, isCloudinaryImage } from "@/lib/service-images";
 
-export function SpotlightBanners({ categories, services, banners }: { categories: ServiceCategory[]; services: Service[]; banners: HomepageBannerItem[] }) {
+export function SpotlightBanners({ categories, services, banners }: {
+  categories: Array<{ slug: string; is_active?: boolean }>;
+  services: Array<{ slug: string; category: string; is_active?: boolean }>;
+  banners: HomepageBannerItem[];
+}) {
   const resolve = useResolver(categories, services);
   const [sheet, setSheet] = useState<Tile | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);

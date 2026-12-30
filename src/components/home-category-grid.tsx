@@ -1,6 +1,5 @@
 "use client";
 
-import type { Service, ServiceCategory } from "@nammapros/types";
 import { Sparkles, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -61,7 +60,10 @@ export const HOME_TILES: Tile[] = [
   { key: "sofa", label: "Sofa Repair", image: HOME("sofa-repair"), target: CAT("sofa") },
 ];
 
-export function useResolver(categories: ServiceCategory[], services: Service[]) {
+type CategoryTarget = { slug: string; is_active?: boolean };
+type ServiceTarget = { slug: string; category: string; is_active?: boolean };
+
+export function useResolver(categories: CategoryTarget[], services: ServiceTarget[]) {
   const location = useServiceLocation().location;
   const city = location?.city;
   const cats = new Set(categories.filter((c) => c.is_active !== false).map((c) => c.slug));
@@ -75,13 +77,13 @@ export function useResolver(categories: ServiceCategory[], services: Service[]) 
 
 function Picture({ image, icon: Icon, label, size }: { image?: string; icon?: LucideIcon; label: string; size: number }) {
   if (image) {
-    return <Image src={image} alt="" width={size} height={size} className={`h-full w-full object-contain p-1.5 ${image.includes("/home-icons/") ? "" : "mix-blend-multiply"}`} unoptimized />;
+    return <Image src={image} alt="" width={size} height={size} className={`h-full w-full object-contain p-1.5 ${image.includes("/home-icons/") ? "" : "mix-blend-multiply"}`} />;
   }
   const I = Icon ?? Sparkles;
   return <I aria-hidden="true" size={Math.round(size * 0.42)} strokeWidth={1.5} className="text-[#800020]" data-label={label} />;
 }
 
-export function HomeCategoryGrid({ categories, services }: { categories: ServiceCategory[]; services: Service[] }) {
+export function HomeCategoryGrid({ categories, services }: { categories: CategoryTarget[]; services: ServiceTarget[] }) {
   const resolve = useResolver(categories, services);
   const [open, setOpen] = useState<Tile | null>(null);
 

@@ -100,13 +100,17 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={plusJakartaSans.variable}>
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+      </head>
       <body className={`${plusJakartaSans.className} pb-16 md:pb-0`}>
         {/* Google Tag Manager */}
         {/* Loaded by script so it can be skipped inside the NammaPros app's WebView
             (user agent marker "NammaProsApp"); the app sends nothing to Google Analytics. */}
         <Script
           id="gtm-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               if (!/NammaProsApp/.test(navigator.userAgent)) {

@@ -31,22 +31,24 @@ export function createApiClient(baseUrl: string, timeoutMs = 6000) {
     throw new ApiError("The service is temporarily unavailable.", 429, "THROTTLED");
   }
   return {
-    catalog: () => request<CatalogResponse>("/catalog/"),
-    categoryDetail: (slug: string) => request<{ category: ServiceCategory; services: Service[] }>(`/service-categories/${encodeURIComponent(slug)}/`),
-    service: (slug: string) => request<CatalogResponse["services"][number]>(`/services/${encodeURIComponent(slug)}/`),
+    catalog: () => request<CatalogResponse>("/catalog/", { next: { revalidate: 300 } } as RequestInit),
+    categoryDetail: (slug: string) => request<{ category: ServiceCategory; services: Service[] }>(`/service-categories/${encodeURIComponent(slug)}/`, { next: { revalidate: 300 } } as RequestInit),
+    service: (slug: string) => request<CatalogResponse["services"][number]>(`/services/${encodeURIComponent(slug)}/`, { next: { revalidate: 300 } } as RequestInit),
     subServiceDetail: (categorySlug: string, serviceSlug: string) =>
       request<{ category: ServiceCategory; service: Service; related_services: Service[] }>(
-        `/services/${encodeURIComponent(categorySlug)}/${encodeURIComponent(serviceSlug)}/`
+        `/services/${encodeURIComponent(categorySlug)}/${encodeURIComponent(serviceSlug)}/`,
+        { next: { revalidate: 300 } } as RequestInit,
       ),
     serviceReviews: (serviceIdOrSlug: string) =>
       request<{ average_rating: number | null; review_count: number; rating_breakdown?: Record<string, number>; results: PublicReview[] }>(
-        `/services/${encodeURIComponent(serviceIdOrSlug)}/reviews/`
+        `/services/${encodeURIComponent(serviceIdOrSlug)}/reviews/`,
+        { next: { revalidate: 300 } } as RequestInit,
       ),
     publicReviews: () =>
-      request<{ average_rating: number | null; review_count: number; results: PublicReview[] }>("/reviews/"),
+      request<{ average_rating: number | null; review_count: number; results: PublicReview[] }>("/reviews/", { next: { revalidate: 300 } } as RequestInit),
     serviceability: (body: ServiceabilityRequest) => request<{ supported: boolean; zone_id: string | null }>("/serviceability/check/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     availability: (params: URLSearchParams) => request<AvailabilityResponse>(`/availability/?${params}`),
-    blogPosts: () => request<{ results: BlogPost[] }>("/blog-posts/", { cache: "no-store" }),
+    blogPosts: () => request<{ results: BlogPost[] }>("/blog-posts/", { next: { revalidate: 300 } } as RequestInit),
     blogPost: (slug: string) => request<BlogPost>(`/blog-posts/${encodeURIComponent(slug)}/`, { cache: "no-store" }),
     faqs: (params?: { service_id?: string; category_id?: string }) =>
       request<{ results: FaqItem[] }>(`/faqs/${params ? `?${new URLSearchParams(params as Record<string, string>)}` : ""}`, { next: { revalidate: 300 } } as RequestInit),
@@ -54,6 +56,6 @@ export function createApiClient(baseUrl: string, timeoutMs = 6000) {
     seoPage: (slug: string) => request<SeoLandingPage>(`/seo-pages/${encodeURIComponent(slug)}/`, { next: { revalidate: 300 } } as RequestInit),
     landingPages: () => request<{ slugs: string[]; locality_paths?: string[] }>("/landing-pages/", { next: { revalidate: 3600 } } as RequestInit),
     landingPage: (slug: string) => request<LandingPage>(`/landing-pages/${encodeURIComponent(slug)}/`, { next: { revalidate: 300 } } as RequestInit),
-    popularServices: (limit = 4) => request<{ services: Service[] }>(`/services/?popular=true&limit=${limit}`),
+    popularServices: (limit = 4) => request<{ services: Service[] }>(`/services/?popular=true&limit=${limit}`, { next: { revalidate: 300 } } as RequestInit),
   };
 }

@@ -24,7 +24,7 @@ export function Brand({
         alt="nammapros."
         width={compact ? 154 : 184}
         height={compact ? 32 : 38}
-        priority
+        priority={variant === "light"}
         unoptimized
         className={`${compact ? "h-7 sm:h-8" : "h-8 sm:h-9"} w-auto object-contain`}
       />

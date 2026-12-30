@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+export const revalidate = 300;
+
 export default async function Home() {
   const [{ data }, publicReviews, blogPosts] = await Promise.all([
     getCatalog(),
@@ -33,6 +35,8 @@ export default async function Home() {
   ]);
   const recentPosts = blogPosts?.results.slice(0, 3) ?? [];
   const services = data?.services ?? [];
+  const categoryTargets = (data?.categories ?? []).map(({ slug, is_active }) => ({ slug, is_active }));
+  const serviceTargets = services.map(({ slug, category, is_active }) => ({ slug, category, is_active }));
   const acServices = services
     .filter((s) => s.is_active !== false && (s.category === "ac" || s.category === "air-conditioning"))
     .sort((a, b) => Number(Boolean(b.is_popular)) - Number(Boolean(a.is_popular)) || (a.sort_order ?? 0) - (b.sort_order ?? 0))
@@ -58,7 +62,6 @@ export default async function Home() {
         alt={appBanner?.title || "Download the NammaPros app"}
         width={1600}
         height={534}
-        unoptimized
         className="h-auto w-full rounded-2xl"
       />
     </picture>
@@ -157,7 +160,7 @@ export default async function Home() {
             <h1 className="mb-5 text-2xl font-bold tracking-tight text-[#1C1917] sm:mb-6 sm:text-4xl">
               India&apos;s trusted <span className="text-[#800020]">home service</span>
             </h1>
-            <HomeCategoryGrid categories={data?.categories ?? []} services={services} />
+            <HomeCategoryGrid categories={categoryTargets} services={serviceTargets} />
           </div>
 
           <div className="relative hidden items-end justify-center sm:flex lg:justify-end">
@@ -167,7 +170,6 @@ export default async function Home() {
               width={838}
               height={909}
               priority
-              unoptimized
               className="relative z-10 h-[380px] w-auto object-contain object-bottom md:h-[440px] lg:h-[500px] xl:h-[530px]"
             />
 
@@ -194,7 +196,7 @@ export default async function Home() {
       </section>
 
       {/* 2. Spotlight banners (each opens its service) */}
-      <SpotlightBanners categories={data?.categories ?? []} services={services} banners={data?.spotlight_banners ?? []} />
+      <SpotlightBanners categories={categoryTargets} services={serviceTargets} banners={data?.spotlight_banners ?? []} />
 
       {/* 4. Most booked services */}
       <MostBookedServices services={pickPopularServices(services, 5)} />
